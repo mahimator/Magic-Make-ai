@@ -1,0 +1,16 @@
+name: poster_build
+description: Validate, render and package the editable HTML poster, then attempt to create its editor and exploded layer view.
+what: |
+  Writes the complete poster HTML to the project, checks the fixed-canvas contract, renders a PNG using the vendored Chromium script, and optionally wires the mouse editor, verifies browser behavior and creates a layer breakdown.
+when_to_use: |
+  Use after composing or revising the complete HTML document. Use again after every material visual revision.
+when_not_to_use: |
+  Do not use before poster_project has created the project or when the HTML is still a placeholder.
+usage: |
+  Pass the exact project_dir and complete self-contained HTML. The HTML must declare the canvas dimensions from poster.json and unique data-layer-id attributes for editable elements. Read the returned report and warnings.
+failure_modes: |
+  Fails on invalid canvas metadata, static contract violations, missing Chromium, render errors or malformed HTML. Editor/layer views require Node.js and the vendored Puppeteer dependency.
+cross_tool: |
+  Follow with vlm_review on the returned PNG path. Fix defects and call poster_build again. Never claim visual QA passed solely because rendering succeeded.
+examples: |
+  Build the current 1200x1600 poster HTML, render the PNG and create editor/layer outputs where the local browser runtime is available.

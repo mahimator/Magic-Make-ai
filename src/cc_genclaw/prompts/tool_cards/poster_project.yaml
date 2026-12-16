@@ -1,0 +1,16 @@
+name: poster_project
+description: Create an isolated fixed-canvas poster project with an editable HTML starter and project manifest.
+what: |
+  Creates a new poster project inside the current session output directory. It creates index.html, poster.json, brief.md, project.json, assets/, reference/, and out/.
+when_to_use: |
+  Use once at the beginning of a new poster task after understanding the brief and selecting canvas dimensions.
+when_not_to_use: |
+  Do not use for ordinary questions, general brainstorming, or revisions to an existing project.
+usage: |
+  Pass the original brief, an internal title, and the chosen fixed pixel width and height. Use the exact project_dir returned by the tool in subsequent calls.
+failure_modes: |
+  Fails if the vendored poster starter is missing, dimensions are invalid, or the brief is empty.
+cross_tool: |
+  Search for approved assets with brand_asset_search, import selected assets with poster_import_asset, then write and render the complete HTML with poster_build.
+examples: |
+  Create a 1200x1600 poster project for the supplied event brief.

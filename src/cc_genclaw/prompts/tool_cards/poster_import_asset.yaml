@@ -1,0 +1,16 @@
+name: poster_import_asset
+description: Copy a selected approved image or SVG from the read-only brand directory into a generated poster project and record its provenance.
+what: |
+  Copies a source asset into the current project's assets directory without modifying the original. Updates asset-manifest.json with the original relative path and SHA-256 digest.
+when_to_use: |
+  Use after brand_asset_search returns a candidate and the correct approved asset has been selected.
+when_not_to_use: |
+  Do not use for files outside the configured brand source directory, unapproved web downloads, documents, fonts or arbitrary filesystem paths.
+usage: |
+  Pass the exact project_dir and absolute source_path returned by brand_asset_search. Use the returned project-relative path in HTML.
+failure_modes: |
+  Rejects paths outside the configured brand directory, symlinks, missing files, unsupported file types and project paths outside the current session.
+cross_tool: |
+  Call brand_asset_search first, then poster_import_asset, then poster_build.
+examples: |
+  Import the selected corporate logo into the project's assets directory.

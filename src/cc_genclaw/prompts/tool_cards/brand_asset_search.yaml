@@ -1,0 +1,16 @@
+name: brand_asset_search
+description: Search filenames in the configured read-only corporate brand asset directory and return candidate asset paths.
+what: |
+  Performs a local filename search over MAGIC_MAKE_BRAND_SOURCE_DIR. It returns relative and absolute paths, file types, sizes and a rough relevance score. It does not read or modify file contents.
+when_to_use: |
+  Use before composing a poster when the brief needs a company logo, product image, office photograph, campaign image, approved icon or other corporate asset.
+when_not_to_use: |
+  Do not use when no brand directory is configured, when the user explicitly supplied the exact asset, or when looking for arbitrary public stock imagery.
+usage: |
+  Search with descriptive terms. Treat results as candidates, not proof that an asset is current or approved. Prefer explicit approved asset metadata and ask when the correct variant is ambiguous.
+failure_modes: |
+  Returns an error when MAGIC_MAKE_BRAND_SOURCE_DIR is missing or invalid. Search is filename-based, not OCR or semantic image recognition.
+cross_tool: |
+  Use poster_import_asset to copy selected image/vector assets into the generated project. Never reference files directly from the source directory in shipping HTML.
+examples: |
+  Search the approved asset directory for the current corporate logo and campaign photography.
