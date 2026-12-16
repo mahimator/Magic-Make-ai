@@ -61,7 +61,7 @@ function corsHeaders(request, env) {
 
 async function verifyTurnstile(token, request, env) {
   if (!env.TURNSTILE_SECRET) {
-    throw new Error("Image API is not configured: TURNSTILE_SECRET is missing.");
+    throw new Error("Security verification is not configured: TURNSTILE_SECRET is missing.");
   }
   if (!token) return false;
 
@@ -93,6 +93,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
+    const origin = request.headers.get("Origin");
+    const expectedOrigin = env.ALLOWED_ORIGIN || "https://mahimator.github.io";
 
     if (request.method === "OPTIONS") {
       if (!cors["Access-Control-Allow-Origin"]) {
@@ -139,7 +141,7 @@ export default {
       }
 
       const userContent = previousHtml || previousCss
-        ? `User request: ${prompt}\\n\\nCURRENT HTML:\\n${previousHtml}\\n\\nCURRENT CSS:\\n${previousCss}\\n\\nRevise the existing design. Return the complete updated HTML and CSS, not a patch.`
+        ? `User request: ${prompt}\n\nCURRENT HTML:\n${previousHtml}\n\nCURRENT CSS:\n${previousCss}\n\nRevise the existing design. Return the complete updated HTML and CSS, not a patch.`
         : prompt;
 
       try {
@@ -214,8 +216,6 @@ export default {
       return json({ error: "Not found." }, 404, cors);
     }
 
-    const origin = request.headers.get("Origin");
-    const expectedOrigin = env.ALLOWED_ORIGIN || "https://mahimator.github.io";
     const bearer = request.headers.get("Authorization") || "";
     const hasCopilotToken = Boolean(env.COPILOT_API_TOKEN) &&
       bearer === `Bearer ${env.COPILOT_API_TOKEN}`;
