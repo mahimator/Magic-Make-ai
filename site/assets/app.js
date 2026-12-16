@@ -282,15 +282,17 @@
       throw new Error("The response did not contain valid SVG markup.");
     }
 
-    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, image").forEach((node) => node.remove());
+    root.querySelectorAll("script, style, foreignObject, iframe, object, embed, audio, video, image").forEach((node) => node.remove());
     root.querySelectorAll("*").forEach((element) => {
       Array.from(element.attributes).forEach((attribute) => {
         const name = attribute.name.toLowerCase();
         const value = attribute.value.trim();
+        const urls = value.match(/url\\(([^)]+)\\)/gi) || [];
+        const hasExternalUrl = urls.some((entry) => !/^url\\(\\s*(['"]?)#[\\w:.-]+\\1\\s*\\)$/i.test(entry));
         if (name.startsWith("on") || name === "href" || name === "xlink:href") {
           element.removeAttribute(attribute.name);
         } else if ((name === "style" || name === "filter" || name === "fill" || name === "stroke") &&
-          (/url\s*\(/i.test(value) || /expression\s*\(/i.test(value) || /javascript:/i.test(value))) {
+          (hasExternalUrl || /expression\\s*\\(/i.test(value) || /javascript:/i.test(value))) {
           element.removeAttribute(attribute.name);
         }
       });
