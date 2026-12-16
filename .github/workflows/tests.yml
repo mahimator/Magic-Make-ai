@@ -30,6 +30,8 @@ jobs:
           node-version: "22.12"
       - name: Check JavaScript syntax
         run: |
+          node --check site/assets/app.js
+          node --check site/assets/config.js
           node --check scripts/export-poster-pdf.mjs
           find vendor/editable-design/scripts -name '*.mjs' -print0 | xargs -0 -n1 node --check
       - name: Check shell syntax
