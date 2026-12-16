@@ -1,86 +1,98 @@
-# Magic Make AI image editing API
+# Magic Make AI deployment
 
-Magic Make AI uses **FLUX.2 [klein] 4B** through Cloudflare Workers AI for image-to-image editing. The website owns the design work: layout, typography, spacing, shapes, editable elements, and export. The image model is a specialist tool for transforming supplied images and creating image assets from references.
+Magic Make AI is a static GitHub Pages frontend with a small Cloudflare Worker API. The design model generates HTML/CSS. FLUX.2 [klein] 4B is used only for image-to-image editing.
 
-The API is a small Cloudflare Worker. GitHub Pages continues to host the website. No local model, local server, or GPU is required.
+## 1. Deploy GitHub Pages
 
-## Model
+1. Open repository **Settings → Pages**.
+2. Set the source to **GitHub Actions**.
+3. The workflow deploys the `site/` directory from `main`.
+4. The expected URL is `https://mahimator.github.io/Magic-Make-ai/`.
 
-- Provider: Cloudflare Workers AI
-- Model ID: `@cf/black-forest-labs/flux-2-klein-4b`
-- Mode: image-to-image with one to four reference images
-- Input: multipart form data
-- Output: base64-encoded PNG in the `image` response field
-- The model uses a fixed four-step inference process.
+## 2. Create the Cloudflare Worker
 
-Cloudflare's model documentation: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/
+Install Wrangler and authenticate:
 
-Reference images should be resized to less than 512 × 512 pixels before submission. Each uploaded file must be PNG, JPEG, or WebP and no larger than 4 MB. The API accepts up to four reference images.
-
-## Deploy the Worker
-
-1. Create or sign in to a Cloudflare account.
-2. Install Node.js and Wrangler on your development machine:
-   `npm install --global wrangler`
-3. Authenticate:
-   `wrangler login`
-4. From the repository root, deploy:
-   `wrangler deploy --config worker/wrangler.toml`
-
-The Worker uses the Cloudflare Workers AI binding declared in `worker/wrangler.toml`. No Cloudflare API key is placed in the website or repository.
-
-## Protect the public website endpoint
-
-Browser requests are protected with Cloudflare Turnstile. Create a Turnstile widget for the website origin:
-
-`https://mahimator.github.io`
-
-Then configure the Worker secret:
-
-`wrangler secret put TURNSTILE_SECRET --config worker/wrangler.toml`
-
-The Turnstile site key is public and belongs in the website's public configuration. The secret key must only exist as a Worker secret.
-
-The website origin is configured as `ALLOWED_ORIGIN` in `worker/wrangler.toml`. Update it if the site moves to a custom domain.
-
-## Optional Copilot integration
-
-Copilot is an optional caller, not the image model and not the website's design engine. A Copilot action can call:
-
-`POST https://<your-worker-subdomain>.workers.dev/api/edit`
-
-Use a server-side bearer token for server-to-server access:
-
-`wrangler secret put COPILOT_API_TOKEN --config worker/wrangler.toml`
-
-The caller sends multipart form data with:
-
-- `prompt`: the requested transformation.
-- `input_image_0` through `input_image_3`: one to four reference images.
-- `width` and `height`: optional output dimensions, from 256 to 1920.
-- `Authorization: Bearer <token>`: required for requests without a browser Origin header.
-
-Never put the Copilot bearer token or Turnstile secret in GitHub Pages configuration, JavaScript, HTML, or a public repository.
-
-## API response
-
-A successful response is JSON:
-
-```json
-{
-  "image": "<base64 PNG data>",
-  "mimeType": "image/png",
-  "model": "@cf/black-forest-labs/flux-2-klein-4b",
-  "width": 1024,
-  "height": 1024
-}
+```bash
+npm install --global wrangler
+wrangler login
 ```
 
-The website converts the base64 payload into a PNG preview and can then place that asset into the editable design.
+From the repository root, deploy:
 
-## Routes
+```bash
+wrangler deploy --config worker/wrangler.toml
+```
 
-- `GET /health`: service and model health information.
-- `POST /api/edit`: image-to-image editing.
+The Worker has two routes:
 
-The API rejects requests without at least one reference image. It does not expose a text-to-image-only route.
+- `POST /api/design`: turns a text brief into editable HTML and CSS using OpenRouter.
+- `POST /api/edit`: edits one to four supplied reference images using Cloudflare Workers AI and FLUX.2 [klein] 4B.
+- `GET /health`: basic health check.
+
+## 3. Configure the design model
+
+The default design model is `z-ai/glm-5.3:free`. It is a coding and reasoning model with structured-output support. OpenRouter currently lists it as free, with a 1M-token context window. Free model endpoints are rate-limited and their availability can change. The default free-model limit is 50 requests per day and 20 requests per minute. See the [model page](https://openrouter.ai/z-ai/glm-5.3:free) and [free model limits](https://openrouter.ai/docs/api-reference/limits).
+
+Create an OpenRouter API key and add it as a Worker secret:
+
+```bash
+wrangler secret put OPENROUTER_API_KEY --config worker/wrangler.toml
+```
+
+The model can be changed without editing the website. Change `DESIGN_MODEL` in `worker/wrangler.toml` and redeploy. The initial choice is GLM-5.3 because its current free endpoint is specifically designed for software engineering and has strong website/code-generation benchmark results. We should benchmark it against other free models using the same Magic Make prompts before treating it as permanent.
+
+## 4. Configure Turnstile
+
+Create a Cloudflare Turnstile widget and allow the domain `mahimator.github.io`.
+
+Set its secret key in the Worker:
+
+```bash
+wrangler secret put TURNSTILE_SECRET --config worker/wrangler.toml
+```
+
+The site key is public and belongs in `site/assets/config.js`. The secret key must only exist as a Worker secret.
+
+## 5. Configure the website
+
+After deploying the Worker, edit `site/assets/config.js`:
+
+- `workerUrl`: your deployed Worker URL, such as `https://magic-make-ai-image-api.<your-subdomain>.workers.dev`.
+- `turnstileSiteKey`: the public Turnstile site key.
+
+Commit the configuration and wait for the GitHub Pages deployment.
+
+## 6. Optional Copilot integration
+
+Copilot is an optional way to trigger Magic Make AI. It is not used to generate the design. Create a random server-side bearer token and store it as a Worker secret:
+
+```bash
+wrangler secret put COPILOT_API_TOKEN --config worker/wrangler.toml
+```
+
+An authenticated server-to-server request can call `POST /api/design` or `POST /api/edit` with:
+
+`Authorization: Bearer <token>`
+
+For `/api/design`, send JSON containing `prompt`, and optionally the existing `html` and `css` for a revision. For `/api/edit`, send multipart form data with `prompt` and `input_image_0` through `input_image_3`.
+
+Never put the bearer token, OpenRouter key, or Turnstile secret in browser code, GitHub Pages configuration, or a public repository.
+
+## 7. Image editing details
+
+- Model: `@cf/black-forest-labs/flux-2-klein-4b`
+- Mode: image-to-image, one to four reference images.
+- Input types: PNG, JPEG, or WebP, maximum 4 MB per image.
+- Output: PNG.
+- The website lets the user download the edited asset or insert it into the current design.
+
+See [Cloudflare's FLUX.2 Klein 4B model documentation](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/).
+
+## Security and limits
+
+- The Worker keeps all provider secrets server-side.
+- Browser requests must pass Turnstile verification and the configured origin check.
+- Copilot server-to-server requests require the bearer token.
+- Generated HTML is rendered in a sandboxed iframe without scripts.
+- The design model and image model have separate free-tier quotas and provider availability. Free tiers are not unlimited or guaranteed production capacity.
