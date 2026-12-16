@@ -1,0 +1,21 @@
+name: poster_review
+description: Visually critique a rendered poster for hierarchy, composition, typography, brand evidence, legibility and production polish. Returns targeted corrections and elements to preserve.
+what: |
+  Sends the rendered poster to the configured vision-capable OpenAI-compatible model. It also extracts live text and data-layer-id values from the project's editable HTML so copy and layer references can be checked without relying on OCR. The result is a bounded art-direction review, not an automatic HTML editor.
+when_to_use: |
+  Use after every first poster_build render and after each meaningful revision. Supply the original brief, exact required copy and only explicit brand rules supported by source evidence. Use the issue list to make targeted edits, then rebuild and review again.
+when_not_to_use: |
+  Do not use before poster_build has produced a real PNG. Do not treat missing brand evidence as a brand violation. Do not ask the reviewer to invent missing copy or brand rules.
+usage: |
+  Required: image_path and original_brief.
+  Optional: brand_rules_summary, layout_intent, required_copy, max_issues.
+  The image must be inside the current session directory. The standard project index.html is read automatically for visible text and editable layer IDs.
+failure_modes:
+  - Missing, unsupported or oversized image, or image outside the session directory.
+  - Model endpoint does not support image_url content.
+  - Provider error or malformed JSON response.
+cross_tool: |
+  poster_build -> poster_review -> revise the affected HTML layers -> poster_build -> poster_review.
+  Stop when verdict is PASS or after two review/revision cycles. If unresolved issues remain, deliver the best render and clearly report them. Never claim the review passed unless poster_review returned PASS.
+examples: |
+  Review the rendered PNG against the original corporate brief, supplied brand rules and exact copy. Preserve the successful hierarchy and repair only the listed defects.
