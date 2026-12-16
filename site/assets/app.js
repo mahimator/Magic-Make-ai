@@ -64,7 +64,9 @@
       Array.from(element.attributes).forEach((attribute) => {
         const name = attribute.name.toLowerCase();
         const value = attribute.value.trim();
-        if (name === "style") {\n          element.setAttribute("style", value.replace(/url\\([^)]*\\)/gi, "none").replace(/expression\\s*\\([^)]*\\)/gi, ""));\n        } else if (name.startsWith("on") || name === "srcdoc" || name === "formaction") {
+        if (name === "style") {
+          element.setAttribute("style", value.replace(/url\([^)]*\)/gi, "none").replace(/expression\s*\([^)]*\)/gi, ""));
+        } else if (name.startsWith("on") || name === "srcdoc" || name === "formaction") {
           element.removeAttribute(attribute.name);
         } else if ((name === "href" || name === "src" || name === "xlink:href") &&
           /^(?:javascript:|https?:|\/\/|data:text\/html)/i.test(value)) {
