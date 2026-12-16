@@ -6,7 +6,6 @@ import base64
 import json
 import mimetypes
 import os
-import re
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List
@@ -88,16 +87,16 @@ class _VisibleText(HTMLParser):
 
 def _json_object(raw: str) -> Dict[str, Any]:
     value = raw.strip()
-    value = re.sub(r"^\`\`\`(?:json)?\\s*", "", value)
-    value = re.sub(r"\\s*\`\`\`$", "", value)
-    match = re.search(r"\\{[\\s\\S]*\\}", value)
-    if not match:
+    if value.startswith("```"):
+        value = value.split("\n", 1)[-1]
+        value = value.rsplit("```", 1)[0].strip()
+    start = value.find("{")
+    if start < 0:
         raise ValueError("The review model did not return a JSON object.")
-    obj = json.loads(match.group(0))
+    obj, _ = json.JSONDecoder().raw_decode(value[start:])
     if not isinstance(obj, dict):
         raise ValueError("The review response must be a JSON object.")
     return obj
-
 
 def _within(path: Path, root: Path) -> bool:
     try:
@@ -156,7 +155,7 @@ class PosterReviewTool(BaseTool):
             try:
                 parser = _VisibleText()
                 parser.feed(html_path.read_text(encoding="utf-8")[:500_000])
-                html_inventory = "\\n".join(parser.parts)[:12_000] or "(no visible text extracted)"
+                html_inventory = "\n".join(parser.parts)[:12_000] or "(no visible text extracted)"
                 layer_ids = parser.layers[:250]
             except Exception as exc:
                 html_inventory = f"(HTML text extraction failed: {type(exc).__name__})"
@@ -165,12 +164,12 @@ class PosterReviewTool(BaseTool):
         encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
         model = os.getenv("POSTER_REVIEW_MODEL") or os.getenv("MAIN_LLM_MODEL_NAME") or os.getenv("OPENAI_MODEL_NAME") or "gpt-4o"
         user_text = (
-            f"ORIGINAL BRIEF:\\n{brief[:12000]}\\n\\n"
-            f"EXPLICIT BRAND RULES AND EVIDENCE:\\n{rules[:8000]}\\n\\n"
-            f"LAYOUT INTENT:\\n{layout[:5000]}\\n\\n"
-            f"REQUIRED COPY (verbatim):\\n{json.dumps(required_copy, ensure_ascii=False)}\\n\\n"
-            f"VISIBLE TEXT EXTRACTED FROM THE EDITABLE HTML:\\n{html_inventory}\\n\\n"
-            f"KNOWN EDITABLE LAYER IDS:\\n{json.dumps(layer_ids, ensure_ascii=False)}\\n\\n"
+            f"ORIGINAL BRIEF:\n{brief[:12000]}\n\n"
+            f"EXPLICIT BRAND RULES AND EVIDENCE:\n{rules[:8000]}\n\n"
+            f"LAYOUT INTENT:\n{layout[:5000]}\n\n"
+            f"REQUIRED COPY (verbatim):\n{json.dumps(required_copy, ensure_ascii=False)}\n\n"
+            f"VISIBLE TEXT EXTRACTED FROM THE EDITABLE HTML:\n{html_inventory}\n\n"
+            f"KNOWN EDITABLE LAYER IDS:\n{json.dumps(layer_ids, ensure_ascii=False)}\n\n"
             f"Return no more than {max(1, min(int(args.get('max_issues') or 8), 8))} high-impact issues."
         )
         try:
@@ -225,7 +224,7 @@ class PosterReviewTool(BaseTool):
         try:
             out_dir = Path(tool_output_dir("poster_review"))
             report_path = out_dir / "review.json"
-            report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             record_artifact(report_path, tool_name="poster_review", role="design_review", kind="json", label="Poster design review", out_dir=str(out_dir))
         except Exception:
             pass
