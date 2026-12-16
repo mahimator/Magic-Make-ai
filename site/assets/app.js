@@ -287,12 +287,12 @@
       Array.from(element.attributes).forEach((attribute) => {
         const name = attribute.name.toLowerCase();
         const value = attribute.value.trim();
-        const urls = value.match(/url\\(([^)]+)\\)/gi) || [];
-        const hasExternalUrl = urls.some((entry) => !/^url\\(\\s*(['"]?)#[\\w:.-]+\\1\\s*\\)$/i.test(entry));
+        const urls = value.match(/url\(([^)]+)\)/gi) || [];
+        const hasExternalUrl = urls.some((entry) => !/^url\(\s*(['"]?)#[\w:.-]+\1\s*\)$/i.test(entry));
         if (name.startsWith("on") || name === "href" || name === "xlink:href") {
           element.removeAttribute(attribute.name);
         } else if ((name === "style" || name === "filter" || name === "fill" || name === "stroke") &&
-          (hasExternalUrl || /expression\\s*\\(/i.test(value) || /javascript:/i.test(value))) {
+          (hasExternalUrl || /expression\s*\(/i.test(value) || /javascript:/i.test(value))) {
           element.removeAttribute(attribute.name);
         }
       });
