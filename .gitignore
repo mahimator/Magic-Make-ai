@@ -8,6 +8,11 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
+# Node
+node_modules/
+vendor/editable-design/scripts/node_modules/
+vendor/editable-design/font-kit/node_modules/
+
 # Secrets and local configuration
 .env
 .env.*
