@@ -3,357 +3,289 @@
 
   const config = window.MAGIC_MAKE_CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const signInButton = $("sign-in");
-  const gateSignInButton = $("gate-sign-in");
-  const signOutButton = $("sign-out");
-  const gate = $("chat-gate");
-  const chat = $("webchat");
-  const status = $("agent-status");
-  const connection = $("connection-indicator");
-  const accountName = $("account-name");
-  const setupHint = $("setup-hint");
+  const status = $("status");
   const preview = $("design-preview");
-  const emptyCanvas = $("canvas-empty");
-  const editorPanel = $("editor-panel");
-  const svgSource = $("svg-source");
-  const canvasSize = $("canvas-size");
+  const promptInput = $("design-prompt");
+  const htmlEditor = $("html-editor");
+  const cssEditor = $("css-editor");
+  const htmlTab = $("html-tab");
+  const cssTab = $("css-tab");
+  const turnstileSlot = $("turnstile-widget");
+  let turnstileWidget = null;
+  let turnstileToken = "";
+  let currentDesign = null;
+  let generatedImage = "";
+  let generatedImageUrl = "";
+  let selectedFiles = [];
 
-  const isConfigured = (value) => typeof value === "string" && value.trim() !== "" && !value.startsWith("YOUR_");
-  const hasAuthConfig = isConfigured(config.clientId) && isConfigured(config.tenantId);
-  const hasAgentConfig = isConfigured(config.tokenEndpoint);
-  let msalInstance = null;
-  let currentAccount = null;
-  let previewUrl = null;
-  let directLineInstance = null;
+  const configured = (value) => typeof value === "string" && value.trim() !== "" && !value.startsWith("YOUR_");
+  const apiReady = configured(config.workerUrl);
+  const turnstileReady = configured(config.turnstileSiteKey);
 
-  function setConnection(label, connected) {
-    connection.lastChild.textContent = " " + label;
-    connection.classList.toggle("is-connected", Boolean(connected));
+  function setStatus(message, kind = "info") {
+    status.textContent = message;
+    status.dataset.kind = kind;
   }
 
-  function setSignedIn(account) {
-    currentAccount = account || null;
-    const signedIn = Boolean(currentAccount);
-    accountName.textContent = signedIn ? (currentAccount.name || currentAccount.username) : "Guest session";
-    signInButton.hidden = signedIn;
-    signOutButton.hidden = !signedIn;
-    gate.hidden = signedIn && hasAgentConfig;
-    chat.hidden = !(signedIn && hasAgentConfig);
-    if (signedIn) {
-      setConnection("Microsoft connected", true);
-      status.textContent = hasAgentConfig ? "Connected to your design agent" : "Microsoft connected · agent setup required";
-    } else {
-      setConnection("Not connected", false);
-      status.textContent = "Waiting for Microsoft sign-in";
-    }
+  function getTurnstileToken() {
+    if (!turnstileToken) throw new Error("Complete the security check before generating.");
+    return turnstileToken;
   }
 
-  function showSetupMessage() {
-    if (!hasAuthConfig) {
-      setupHint.textContent = "Setup needed: add the Canvas App client ID and Entra tenant ID in site/assets/config.js.";
-      signInButton.textContent = "Microsoft sign-in not configured";
-      signInButton.disabled = true;
-      gateSignInButton.disabled = true;
-    } else if (!hasAgentConfig) {
-      setupHint.textContent = "Microsoft sign-in is configured. Add the Copilot Studio token endpoint to site/assets/config.js to connect the agent.";
-    }
-  }
-
-  async function initializeAuth() {
-    if (!hasAuthConfig || !window.msal) {
-      showSetupMessage();
+  function initTurnstile() {
+    if (!turnstileReady) {
+      $("turnstile-help").textContent = "Add your Cloudflare Turnstile site key in site/assets/config.js.";
       return;
     }
-
-    msalInstance = new msal.PublicClientApplication({
-      auth: {
-        clientId: config.clientId,
-        authority: "https://login.microsoftonline.com/" + config.tenantId
+    if (!window.turnstile) {
+      $("turnstile-help").textContent = "Security verification could not load. Check your connection and refresh.";
+      return;
+    }
+    if (turnstileWidget !== null) return;
+    turnstileWidget = window.turnstile.render(turnstileSlot, {
+      sitekey: config.turnstileSiteKey,
+      theme: "dark",
+      callback: (token) => {
+        turnstileToken = token;
+        $("turnstile-help").textContent = "Security check complete.";
       },
-      cache: {
-        cacheLocation: "sessionStorage",
-        storeAuthStateInCookie: false
+      "expired-callback": () => { turnstileToken = ""; },
+      "error-callback": () => {
+        turnstileToken = "";
+        $("turnstile-help").textContent = "Security verification failed. Please retry.";
       }
     });
-
-    try {
-      await msalInstance.handleRedirectPromise();
-      const accounts = msalInstance.getAllAccounts();
-      if (accounts.length) {
-        currentAccount = accounts[0];
-        msalInstance.setActiveAccount(currentAccount);
-        setSignedIn(currentAccount);
-        if (hasAgentConfig) await renderChatWidget();
-      } else {
-        setSignedIn(null);
-      }
-    } catch (error) {
-      console.error("Microsoft authentication initialization failed:", error);
-      status.textContent = "Sign-in could not be restored. Please sign in again.";
-      setSignedIn(null);
-    }
   }
 
-  async function signIn() {
-    if (!msalInstance) return;
-    try {
-      const response = await msalInstance.loginPopup({ scopes: ["openid", "profile"] });
-      currentAccount = response.account;
-      msalInstance.setActiveAccount(currentAccount);
-      setSignedIn(currentAccount);
-      if (!hasAgentConfig) {
-        status.textContent = "Microsoft connected. Copilot Studio endpoint is not configured yet.";
-        return;
-      }
-      await renderChatWidget();
-    } catch (error) {
-      console.error("Microsoft sign-in failed:", error);
-      status.textContent = error && error.message ? error.message : "Microsoft sign-in failed.";
-    }
-  }
-
-  async function signOut() {
-    if (!msalInstance || !currentAccount) return;
-    try {
-      await msalInstance.logoutPopup({ account: currentAccount });
-      if (directLineInstance && typeof directLineInstance.end === "function") directLineInstance.end();
-      directLineInstance = null;
-      currentAccount = null;
-      chat.replaceChildren();
-      setSignedIn(null);
-    } catch (error) {
-      console.error("Microsoft sign-out failed:", error);
-      status.textContent = "Sign-out could not be completed.";
-    }
-  }
-
-  function getOAuthCardResourceUri(activity) {
-    const attachment = activity && activity.attachments && activity.attachments[0];
-    if (attachment &&
-        attachment.contentType === "application/vnd.microsoft.card.oauth" &&
-        attachment.content &&
-        attachment.content.tokenExchangeResource) {
-      return attachment.content.tokenExchangeResource.uri;
-    }
-    return null;
-  }
-
-  async function exchangeToken(resourceUri) {
-    if (!msalInstance || !currentAccount || !resourceUri) return null;
-    try {
-      const response = await msalInstance.acquireTokenSilent({
-        account: currentAccount,
-        scopes: [resourceUri]
-      });
-      return response.accessToken;
-    } catch (error) {
-      console.warn("Silent token exchange was not available:", error);
-      return null;
-    }
-  }
-
-  async function fetchDirectLineToken() {
-    const response = await fetch(config.tokenEndpoint, {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      cache: "no-store",
-      credentials: "omit"
-    });
-    if (!response.ok) throw new Error("Copilot Studio token endpoint returned HTTP " + response.status + ".");
-    const payload = await response.json();
-    if (!payload || !payload.token) throw new Error("The Copilot Studio token endpoint did not return a token.");
-    return payload.token;
-  }
-
-  async function renderChatWidget() {
-    if (!currentAccount || !hasAgentConfig) return;
-    if (!window.WebChat) {
-      status.textContent = "Microsoft Web Chat could not be loaded. Check your connection and refresh.";
-      return;
-    }
-
-    status.textContent = "Connecting to Copilot Studio…";
-    chat.hidden = false;
-    gate.hidden = true;
-    chat.replaceChildren();
-
-    try {
-      const token = await fetchDirectLineToken();
-      const userId = currentAccount.localAccountId
-        ? currentAccount.localAccountId.substring(0, 36)
-        : "magicmake-" + Math.random().toString(36).slice(2, 18);
-      const directLine = window.WebChat.createDirectLine({ token });
-      directLineInstance = directLine;
-
-      const store = window.WebChat.createStore({}, ({ dispatch }) => next => action => {
-        if (action.type === "DIRECT_LINE/CONNECT_FULFILLED") {
-          dispatch({
-            type: "DIRECT_LINE/POST_ACTIVITY",
-            meta: { method: "keyboard" },
-            payload: {
-              activity: {
-                type: "event",
-                name: "startConversation",
-                channelData: { postBack: true }
-              }
-            }
-          });
-        }
-
-        if (action.type === "DIRECT_LINE/INCOMING_ACTIVITY") {
-          const activity = action.payload && action.payload.activity;
-          const text = activity && typeof activity.text === "string" ? activity.text : "";
-          if (activity && activity.from && activity.from.role === "bot") {
-            const svg = extractSvg(text);
-            if (svg) showDesign(svg);
-            const resourceUri = getOAuthCardResourceUri(activity);
-            if (resourceUri) {
-              exchangeToken(resourceUri).then((accessToken) => {
-                if (!accessToken) {
-                  next(action);
-                  return;
-                }
-                directLine.postActivity({
-                  type: "invoke",
-                  name: "signin/tokenExchange",
-                  value: {
-                    id: activity.attachments[0].content.tokenExchangeResource.id,
-                    connectionName: activity.attachments[0].content.connectionName,
-                    token: accessToken
-                  },
-                  from: { id: userId, name: currentAccount.name || currentAccount.username, role: "user" }
-                }).subscribe(
-                  (id) => { if (id === "retry") next(action); },
-                  () => next(action)
-                );
-              });
-              return;
-            }
-          }
-        }
-        return next(action);
-      });
-
-      window.WebChat.renderWebChat({
-        directLine,
-        store,
-        userID: userId,
-        username: currentAccount.name || currentAccount.username,
-        locale: "en-US",
-        styleOptions: {
-          bubbleBorderRadius: 16,
-          bubbleFromUserBorderRadius: 16,
-          backgroundColor: "transparent",
-          sendBoxBackground: "#171923",
-          sendBoxTextColor: "#f4f4f8",
-          sendBoxBorderTop: "1px solid rgba(255,255,255,.08)",
-          sendBoxPlaceholderColor: "#85889a",
-          primaryFont: "Inter, Segoe UI, sans-serif",
-          accent: "#9b8cff",
-          suggestedActionBorderRadius: 12,
-          suggestedActionBackgroundColor: "#202231",
-          suggestedActionTextColor: "#e7e5f4",
-          hideUploadButton: false
-        }
-      }, chat);
-      status.textContent = "Connected to your design agent";
-      setConnection("Copilot connected", true);
-    } catch (error) {
-      console.error("Copilot Studio connection failed:", error);
-      status.textContent = error && error.message ? error.message : "Could not connect to Copilot Studio.";
-      chat.hidden = true;
-      gate.hidden = false;
-      setupHint.textContent = "The website is signed in, but the Copilot Studio connection failed. Check the token endpoint, agent publication, and channel configuration.";
-      setConnection("Agent unavailable", false);
-    }
-  }
-
-  function extractSvg(message) {
-    if (!message) return null;
-    const match = message.match(/```svg\s*([\s\S]*?)```/i);
-    return match ? match[1].trim() : null;
-  }
-
-  function sanitizeSvg(source) {
-    const parser = new DOMParser();
-    const documentNode = parser.parseFromString(source, "image/svg+xml");
-    const root = documentNode.documentElement;
-    if (!root || root.localName.toLowerCase() !== "svg" || documentNode.querySelector("parsererror")) {
-      throw new Error("The response did not contain valid SVG markup.");
-    }
-
-    root.querySelectorAll("script, style, foreignObject, iframe, object, embed, audio, video, image").forEach((node) => node.remove());
-    root.querySelectorAll("*").forEach((element) => {
+  function safeHtml(source) {
+    const parsed = new DOMParser().parseFromString("<!doctype html><body>" + source, "text/html");
+    parsed.querySelectorAll("script, iframe, object, embed, form, base, meta, link, video, audio").forEach((node) => node.remove());
+    parsed.body.querySelectorAll("*").forEach((element) => {
       Array.from(element.attributes).forEach((attribute) => {
         const name = attribute.name.toLowerCase();
         const value = attribute.value.trim();
-        const urls = value.match(/url\(([^)]+)\)/gi) || [];
-        const hasExternalUrl = urls.some((entry) => !/^url\(\s*(['"]?)#[\w:.-]+\1\s*\)$/i.test(entry));
-        if (name.startsWith("on") || name === "href" || name === "xlink:href") {
+        if (name.startsWith("on") || name === "srcdoc" || name === "formaction") {
           element.removeAttribute(attribute.name);
-        } else if ((name === "style" || name === "filter" || name === "fill" || name === "stroke") &&
-          (hasExternalUrl || /expression\s*\(/i.test(value) || /javascript:/i.test(value))) {
-          element.removeAttribute(attribute.name);
+        } else if ((name === "href" || name === "src" || name === "xlink:href") &&
+          /^(?:javascript:|https?:|\/\/|data:text\/html)/i.test(value)) {
+          if (!(name === "src" && /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value))) {
+            element.removeAttribute(attribute.name);
+          }
         }
       });
     });
-    root.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    return new XMLSerializer().serializeToString(root);
+    return parsed.body.innerHTML;
   }
 
-  function showDesign(source) {
-    try {
-      const safeSvg = sanitizeSvg(source);
-      svgSource.value = safeSvg;
-      renderPreview(safeSvg);
-      editorPanel.hidden = false;
-      emptyCanvas.hidden = true;
-      canvasSize.textContent = "Vector design ready";
-    } catch (error) {
-      console.warn("A Copilot response contained SVG that could not be previewed:", error);
-      status.textContent = "Copilot replied, but its SVG could not be previewed. Ask it to return valid SVG in a fenced svg code block.";
-    }
+  function safeCss(source) {
+    return String(source || "")
+      .replace(/@import\s+[^;]+;?/gi, "")
+      .replace(/expression\s*\([^)]*\)/gi, "")
+      .replace(/url\(\s*(['"]?)(?:https?:|\/\/|javascript:)[^)]*\)/gi, "none");
   }
 
-  function renderPreview(source) {
-    const safeSvg = sanitizeSvg(source);
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    const blob = new Blob([safeSvg], { type: "image/svg+xml;charset=utf-8" });
-    previewUrl = URL.createObjectURL(blob);
-    preview.src = previewUrl;
+  function renderPreview() {
+    if (!currentDesign) return;
+    const html = safeHtml(currentDesign.html);
+    const css = safeCss(currentDesign.css);
+    const documentSource = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline' data:; connect-src 'none'; script-src 'none';"><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;}body{font-family:Arial,sans-serif;}${css}</style></head><body>${html}</body></html>`;
+    preview.srcdoc = documentSource;
     preview.hidden = false;
+    $("empty-canvas").hidden = true;
+    $("design-title").textContent = currentDesign.title || "Untitled design";
+    $("design-summary").textContent = currentDesign.summary || "Design ready to edit.";
+    $("design-editor").hidden = false;
+    htmlEditor.value = currentDesign.html;
+    cssEditor.value = currentDesign.css;
+    $("download-design").disabled = false;
+    $("edit-image-button").disabled = false;
   }
 
-  function downloadSvg() {
+  async function generateDesign() {
+    if (!apiReady) {
+      setStatus("Setup needed: add the Cloudflare Worker URL to site/assets/config.js.", "error");
+      return;
+    }
+    let token;
+    try { token = getTurnstileToken(); } catch (error) {
+      setStatus(error.message, "error");
+      return;
+    }
+    const prompt = promptInput.value.trim();
+    if (!prompt) {
+      setStatus("Tell Magic Make AI what you want to design.", "error");
+      promptInput.focus();
+      return;
+    }
+    const button = $("generate-design");
+    button.disabled = true;
+    button.textContent = "Designing…";
+    setStatus(currentDesign ? "Reworking your design…" : "Building your design…");
     try {
-      const safeSvg = sanitizeSvg(svgSource.value);
-      const url = URL.createObjectURL(new Blob([safeSvg], { type: "image/svg+xml;charset=utf-8" }));
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "magic-make-design.svg";
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const response = await fetch(config.workerUrl.replace(/\/$/, "") + "/api/design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          html: currentDesign ? currentDesign.html : "",
+          css: currentDesign ? currentDesign.css : "",
+          turnstileToken: token
+        })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Design generation failed.");
+      currentDesign = payload.design;
+      renderPreview();
+      setStatus("Your design is ready. Edit the HTML or CSS, or ask for another change.", "success");
+      turnstileToken = "";
+      if (window.turnstile && turnstileWidget !== null) window.turnstile.reset(turnstileWidget);
     } catch (error) {
-      status.textContent = "Fix the SVG source before downloading.";
+      setStatus(error.message || "Something went wrong while generating the design.", "error");
+      turnstileToken = "";
+      if (window.turnstile && turnstileWidget !== null) window.turnstile.reset(turnstileWidget);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate design";
     }
   }
 
-  signInButton.addEventListener("click", signIn);
-  gateSignInButton.addEventListener("click", signIn);
-  signOutButton.addEventListener("click", signOut);
-  $("apply-svg").addEventListener("click", () => {
-    try {
-      renderPreview(svgSource.value);
-      canvasSize.textContent = "Edited vector preview";
-    } catch (error) {
-      status.textContent = error.message;
+  function applyCode() {
+    if (!currentDesign) return;
+    currentDesign.html = htmlEditor.value;
+    currentDesign.css = cssEditor.value;
+    currentDesign.summary = "Your manual edits are applied to the preview.";
+    renderPreview();
+    setStatus("Changes applied to the preview.", "success");
+  }
+
+  function downloadDesign() {
+    if (!currentDesign) return;
+    const html = safeHtml(currentDesign.html);
+    const css = safeCss(currentDesign.css);
+    const output = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeText(currentDesign.title)}</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;}${css}</style></head><body>${html}</body></html>`;
+    const url = URL.createObjectURL(new Blob([output], { type: "text/html;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = (currentDesign.title || "magic-make-design").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function switchTab(which) {
+    const showHtml = which === "html";
+    htmlEditor.hidden = !showHtml;
+    cssEditor.hidden = showHtml;
+    htmlTab.classList.toggle("active", showHtml);
+    cssTab.classList.toggle("active", !showHtml);
+  }
+
+  function updateFileLabel() {
+    $("image-file-label").textContent = selectedFiles.length
+      ? selectedFiles.map((file) => file.name).join(", ")
+      : "Choose up to 4 reference images";
+  }
+
+  async function editImage() {
+    if (!apiReady) {
+      setStatus("Add the Cloudflare Worker URL in site/assets/config.js first.", "error");
+      return;
     }
+    const imagePrompt = $("image-prompt").value.trim();
+    if (!imagePrompt) {
+      setStatus("Describe how FLUX should transform the image.", "error");
+      return;
+    }
+    if (!selectedFiles.length) {
+      setStatus("Choose at least one reference image.", "error");
+      return;
+    }
+    let token;
+    try { token = getTurnstileToken(); } catch (error) {
+      setStatus(error.message, "error");
+      return;
+    }
+
+    const data = new FormData();
+    data.append("prompt", imagePrompt);
+    data.append("cf-turnstile-response", token);
+    selectedFiles.slice(0, 4).forEach((file, index) => data.append("input_image_" + index, file, file.name));
+    const button = $("edit-image-button");
+    button.disabled = true;
+    button.textContent = "Editing image…";
+    setStatus("FLUX.2 Klein 4B is editing your image…");
+    try {
+      const response = await fetch(config.workerUrl.replace(/\/$/, "") + "/api/edit", {
+        method: "POST",
+        body: data
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Image editing failed.");
+      generatedImage = payload.image;
+      const binary = atob(generatedImage);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+      const blob = new Blob([bytes], { type: "image/png" });
+      if (generatedImageUrl) URL.revokeObjectURL(generatedImageUrl);
+      generatedImageUrl = URL.createObjectURL(blob);
+      $("generated-image").src = generatedImageUrl;
+      $("generated-image-result").hidden = false;
+      $("insert-image").disabled = !currentDesign;
+      $("download-image").disabled = false;
+      setStatus("Image edited. You can download it or insert it into your design.", "success");
+      turnstileToken = "";
+      if (window.turnstile && turnstileWidget !== null) window.turnstile.reset(turnstileWidget);
+    } catch (error) {
+      setStatus(error.message || "Image editing failed.", "error");
+      turnstileToken = "";
+      if (window.turnstile && turnstileWidget !== null) window.turnstile.reset(turnstileWidget);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Edit image with FLUX";
+    }
+  }
+
+  function downloadImage() {
+    if (!generatedImageUrl) return;
+    const anchor = document.createElement("a");
+    anchor.href = generatedImageUrl;
+    anchor.download = "magic-make-generated.png";
+    anchor.click();
+  }
+
+  function insertImage() {
+    if (!currentDesign || !generatedImage) return;
+    const imageMarkup = `<figure class="magic-make-image"><img src="data:image/png;base64,${generatedImage}" alt="AI edited image" style="display:block;max-width:100%;height:auto"><figcaption>Edited image</figcaption></figure>`;
+    currentDesign.html += imageMarkup;
+    htmlEditor.value = currentDesign.html;
+    switchTab("html");
+    applyCode();
+    setStatus("Image inserted at the end of your design. Move the figure in the HTML editor wherever you need it.", "success");
+  }
+
+  $("generate-design").addEventListener("click", generateDesign);
+  $("apply-code").addEventListener("click", applyCode);
+  $("download-design").addEventListener("click", downloadDesign);
+  $("html-tab").addEventListener("click", () => switchTab("html"));
+  $("css-tab").addEventListener("click", () => switchTab("css"));
+  $("edit-image-button").addEventListener("click", editImage);
+  $("download-image").addEventListener("click", downloadImage);
+  $("insert-image").addEventListener("click", insertImage);
+  $("image-files").addEventListener("change", (event) => {
+    selectedFiles = Array.from(event.target.files || []).slice(0, 4);
+    updateFileLabel();
   });
-  $("download-svg").addEventListener("click", downloadSvg);
+  promptInput.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") generateDesign();
+  });
 
-  setSignedIn(null);
-  showSetupMessage();
-  initializeAuth();
+  if (!apiReady) setStatus("Connect the Cloudflare Worker to enable generation.", "warning");
+  if (!turnstileReady) $("turnstile-help").textContent = "Turnstile site key needs configuration.";
+  if (window.turnstile) initTurnstile();
+  else window.addEventListener("load", initTurnstile, { once: true });
 })();
