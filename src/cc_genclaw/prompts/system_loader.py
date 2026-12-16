@@ -1,7 +1,4 @@
-"""Load and template-fill the main system prompt.
-
-The system.md template uses {{var}} placeholders for L2 Session info.
-"""
+"""Load the main system prompt and append project-local design skills."""
 
 from __future__ import annotations
 
@@ -11,49 +8,66 @@ import time
 from pathlib import Path
 from typing import Optional
 
-
 _DEFAULT_PATH = Path(__file__).parent / "system.md"
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_SKILLS_ROOT = _PROJECT_ROOT / "skills"
+
+
+def _load_project_skills() -> str:
+    """Load first-party project skills in deterministic order.
+
+    Only skills under the repository's top-level skills directory are loaded.
+    Vendored upstream skills remain reference material and are not injected
+    wholesale into the agent context.
+    """
+    if not _SKILLS_ROOT.is_dir():
+        return ""
+    sections = []
+    for path in sorted(_SKILLS_ROOT.glob("*/SKILL.md")):
+        try:
+            content = path.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if content:
+            sections.append(f"## Skill: {path.parent.name}\n\n{content}")
+    return "\n\n".join(sections)
 
 
 def render_system_prompt(
     cwd: Optional[str] = None,
-    model: str = "gpt-5.4",
+    model: str = "unknown",
     template_path: Optional[Path] = None,
+    include_skills: bool = True,
 ) -> str:
-    """Render the main system prompt by filling L2 Session placeholders."""
+    """Render the system prompt and optionally append project-local skills."""
     path = Path(template_path) if template_path else _DEFAULT_PATH
-    with open(path, "r", encoding="utf-8") as f:
-        text = f.read()
-
-    cwd = cwd or os.getcwd()
+    text = path.read_text(encoding="utf-8")
 
     substitutions = {
-        "cwd": cwd,
+        "cwd": cwd or os.getcwd(),
         "platform": platform.system(),
         "shell": os.environ.get("SHELL", "unknown"),
         "os_version": platform.platform(),
         "session_date": time.strftime("%Y-%m-%d"),
         "model": model,
     }
+    for key, value in substitutions.items():
+        text = text.replace("{{" + key + "}}", str(value))
 
-    for k, v in substitutions.items():
-        text = text.replace("{{" + k + "}}", str(v))
-
+    if include_skills:
+        skills = _load_project_skills()
+        if skills:
+            text += "\n\n# Loaded project skills\n\n" + skills
     return text
 
 
 def render_system_prompt_with_tools(
     tool_card_dir: Path,
     cwd: Optional[str] = None,
-    model: str = "gpt-5.4",
+    model: str = "unknown",
     template_path: Optional[Path] = None,
 ) -> str:
-    """Same as render_system_prompt but appends a compact tool listing.
-
-    Note: each tool's full 7-section description is sent via the OpenAI
-    `tools` parameter (see messages.convert_tools_to_llm), so the tool
-    listing in the system prompt is intentionally just a compact index.
-    """
+    """Render the system prompt, project skills and compact tool index."""
     base = render_system_prompt(cwd=cwd, model=model, template_path=template_path)
     from .capability_loader import render_tools_listing
 

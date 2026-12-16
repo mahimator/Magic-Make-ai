@@ -1,44 +1,49 @@
 # Magic Make AI
 
-An autonomous graphic-design agent built on the GenClaw agent harness.
+An autonomous graphic-design agent built on the GenClaw agent harness and the Editable-Design production toolkit.
 
-**Status:** foundation in progress. The initial implementation is derived from [GenClaw](https://github.com/yejy53/GenClaw), with upstream attribution and licence notices retained. This repository is not currently a GitHub-native fork.
+**Status:** active foundation and first poster workflow integration.
 
-## Project direction
+## What this is
 
-Magic Make AI turns a natural-language creative brief into a researched, editable, quality-checked visual deliverable. The agent acts as a creative director and orchestrator; specialised tools perform research, asset discovery, composition, rendering, inspection and export.
+Magic Make AI turns a creative brief into an editable, rendered and quality-checked visual deliverable. The model acts as creative director and orchestrator; specialised tools handle brand asset discovery, composition, rendering, inspection and export.
 
-The first milestone is a reliable corporate poster workflow. The architecture is intended to expand to presentations, brochures, infographics and social graphics without replacing the underlying production engine.
+The first milestone is a reliable corporate poster workflow. The architecture is intended to expand to social graphics, infographics, brochures and presentations.
+
+## Current foundation
+
+- GenClaw agent runtime, perception, planning, sessions, tool discovery and image/text design tools.
+- Editable-Design's fixed-canvas poster starter, HTML layer editor, replay components, validation and rendering scripts.
+- Project-local skills for poster design, brand intelligence and layout research.
+- A read-only brand-source boundary and separate generated project directories.
 
 ## Principles
 
-- Brand source files are read-only and remain outside generated project data.
-- Explicit brand rules outrank inferred patterns and general design research.
-- Never invent company facts, brand assets, logos, dates, claims or approved imagery.
-- Prefer editable, structured design documents over flattened-only outputs.
+- Brand source files are read-only.
+- Explicit approved brand rules outrank observed patterns and general design research.
+- Never invent facts, dates, prices, logos, slogans, brand rules or approved assets.
+- Prefer editable, structured design documents over flattened-only images.
 - Render and inspect every deliverable before calling it complete.
-- Preserve stable object identities so revisions can target individual elements.
-- Keep model providers, renderers and UI replaceable behind clear interfaces.
-- Never commit API keys, credentials, confidential brand files or generated client assets.
+- Keep model providers and renderers replaceable.
+- Never commit API keys, confidential brand files or generated client deliverables.
 
-## Upstream foundation
+## Upstream provenance
 
-The initial agent foundation is based on GenClaw by Junyan Ye and contributors:
-https://github.com/yejy53/GenClaw
+- [GenClaw](https://github.com/yejy53/GenClaw), MIT. Its licence is retained at the repository root and provenance is documented in [docs/UPSTREAM.md](docs/UPSTREAM.md).
+- [Editable-Design](https://github.com/yejy53/Editable-Design), Apache-2.0. The relevant skill, editor, poster starter, references and scripts are vendored under [vendor/editable-design](vendor/editable-design), with its licence and notices retained.
 
-GenClaw's MIT licence is retained in `LICENSE`. See `docs/UPSTREAM.md` for provenance and integration notes.
-
-## Planned architecture
-
-- **Agent runtime:** planning, tool orchestration, sessions, event stream and traceable runs.
-- **Design intelligence:** brand knowledge, layout research, art direction and design skills.
-- **Production engine:** editable scene graph, SVG, HTML/CSS, typography and image processing.
-- **Asset intelligence:** search and retrieval from approved, user-configured asset directories.
-- **Visual QA:** rendered preview inspection, brand checks, text checks and targeted repair.
-- **Delivery:** PDF, PNG, SVG and editable source bundles.
+This repository was populated by importing source files. It is not a GitHub-native fork of GenClaw.
 
 ## Development
 
-See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-No production model endpoint or API key is configured by default. Copy `.env.example` and configure a compatible provider only when ready to run the agent.
+The inherited UI uses Python and Chainlit. Editable-Design's browser tools require Node.js 22.12+ and a Chromium-based browser. Its scripts use Puppeteer Core; install their dependencies with:
+
+```bash
+npm ci --prefix vendor/editable-design/scripts
+```
+
+Copy `config.example.yaml` to `config.yaml` and configure an approved OpenAI-compatible reasoning endpoint. NVIDIA NIM can be used when the selected model is enabled on the account. Image generation remains disabled by default.
+
+No production model endpoint, API key or corporate asset directory is configured by default.

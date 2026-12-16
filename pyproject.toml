@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "An autonomous graphic-design agent built on the GenClaw agent harness."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "openai>=1.0.0",
     "pydantic>=2.0.0",

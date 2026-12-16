@@ -1,0 +1,33 @@
+# Magic Make AI configuration.
+# Copy this file to config.yaml and add credentials only in your local copy.
+# No image-generation provider is enabled by default.
+
+# OpenAI-compatible reasoning endpoint. Can point to NVIDIA NIM or another
+# approved OpenAI-compatible gateway.
+MAIN_LLM_BASE_URL: ""
+MAIN_LLM_API_KEY: ""
+MAIN_LLM_MODEL_NAME: ""
+
+# Optional named model profiles. Set MAIN_LLM_ACTIVE_PROFILE to one of these.
+# MAIN_LLM_PROFILES:
+#   nim:
+#     base_url: "https://integrate.api.nvidia.com/v1"
+#     api_key: "YOUR_NVIDIA_NIM_KEY"
+#     model: "YOUR_ENABLED_MODEL_ID"
+# MAIN_LLM_ACTIVE_PROFILE: "nim"
+
+# Read-only corporate brand source directory. Leave blank until configured.
+MAGIC_MAKE_BRAND_SOURCE_DIR: ""
+
+# Generated projects and run traces live separately from source brand assets.
+MAGIC_MAKE_RUNS_DIR: "./runs"
+
+# Optional web search provider. Asset discovery should prefer the approved
+# local brand library over public image search.
+TAVILY_API_KEY: ""
+
+# Image generation is intentionally disabled in the first corporate workflow.
+# Enable only after the operator explicitly configures an approved provider.
+# GEMINI_BASE_URL: ""
+# GEMINI_API_KEY: ""
+# GEMINI_I2I_MODEL_NAME: ""
