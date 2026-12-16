@@ -1,4 +1,4 @@
-"""Load the main system prompt and append project-local design skills."""
+"""Load the main system prompt, project skills and curated design research."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import Optional
 _DEFAULT_PATH = Path(__file__).parent / "system.md"
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _SKILLS_ROOT = _PROJECT_ROOT / "skills"
+_RESEARCH_PATH = _PROJECT_ROOT / "knowledge" / "layout-research" / "README.md"
 
 
 def _load_project_skills() -> str:
@@ -33,13 +34,22 @@ def _load_project_skills() -> str:
     return "\n\n".join(sections)
 
 
+def _load_project_knowledge() -> str:
+    """Load the curated layout research notes, if present."""
+    try:
+        content = _RESEARCH_PATH.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return content
+
+
 def render_system_prompt(
     cwd: Optional[str] = None,
     model: str = "unknown",
     template_path: Optional[Path] = None,
     include_skills: bool = True,
 ) -> str:
-    """Render the system prompt and optionally append project-local skills."""
+    """Render the system prompt and optionally append project skills and knowledge."""
     path = Path(template_path) if template_path else _DEFAULT_PATH
     text = path.read_text(encoding="utf-8")
 
@@ -58,6 +68,9 @@ def render_system_prompt(
         skills = _load_project_skills()
         if skills:
             text += "\n\n# Loaded project skills\n\n" + skills
+        knowledge = _load_project_knowledge()
+        if knowledge:
+            text += "\n\n# Curated design research\n\n" + knowledge
     return text
 
 
@@ -67,7 +80,7 @@ def render_system_prompt_with_tools(
     model: str = "unknown",
     template_path: Optional[Path] = None,
 ) -> str:
-    """Render the system prompt, project skills and compact tool index."""
+    """Render the system prompt, project skills, curated knowledge and tool index."""
     base = render_system_prompt(cwd=cwd, model=model, template_path=template_path)
     from .capability_loader import render_tools_listing
 
