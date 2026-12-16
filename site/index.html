@@ -4,104 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10111a">
-  <meta name="description" content="Magic Make AI is a browser-based design workspace powered by your Copilot Studio agent.">
-  <title>Magic Make AI</title>
+  <meta name="description" content="Turn a text prompt into an editable HTML and CSS design with Magic Make AI.">
+  <title>Magic Make AI | Design workspace</title>
   <link rel="stylesheet" href="./assets/styles.css">
-  <script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
-  <script src="https://alcdn.msauth.net/browser/2.32.0/js/msal-browser.min.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script src="./assets/config.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Magic Make AI home">
-        <span class="brand-mark">M</span>
-        <span>magic make<span class="brand-ai">.ai</span></span>
-      </a>
-      <div class="topbar-right">
-        <span class="connection-indicator" id="connection-indicator"><span></span> Not connected</span>
-        <div class="account-area">
-          <span class="account-name" id="account-name">Guest session</span>
-          <button class="button button-quiet button-small" id="sign-in" type="button">Sign in with Microsoft</button>
-          <button class="button button-quiet button-small" id="sign-out" type="button" hidden>Sign out</button>
-        </div>
-      </div>
+      <a class="brand" href="./"><span class="brand-mark">M</span><span>magic make<span class="brand-ai">.ai</span></span></a>
+      <div class="topbar-meta"><span class="live-dot"></span> AI DESIGN WORKSPACE <span class="divider-dot">/</span> HTML + CSS</div>
+      <a class="github-link" href="https://github.com/mahimator/Magic-Make-ai" target="_blank" rel="noreferrer">GitHub ↗</a>
     </header>
 
     <main class="workspace">
-      <section class="design-panel" aria-labelledby="design-heading">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">CANVAS</p>
-            <h1 id="design-heading">Your next idea,<br><span>made tangible.</span></h1>
-          </div>
-          <span class="format-pill">SVG WORKSPACE</span>
+      <section class="left-column">
+        <div class="intro">
+          <p class="eyebrow">FROM IDEA TO INTERFACE</p>
+          <h1>Make something<br><span>worth looking at.</span></h1>
+          <p class="intro-copy">Describe what you have in mind. Magic Make AI builds a responsive design you can edit, refine and export.</p>
         </div>
 
-        <div class="canvas-frame">
-          <div class="canvas-toolbar">
-            <span class="canvas-dot"></span><span class="canvas-dot"></span><span class="canvas-dot"></span>
-            <span class="canvas-label">DESIGN PREVIEW</span>
-            <span class="canvas-size" id="canvas-size">Waiting for a design</span>
+        <section class="prompt-card">
+          <div class="section-label"><span>01</span> DESIGN BRIEF</div>
+          <label class="sr-only" for="design-prompt">Describe your design</label>
+          <textarea id="design-prompt" rows="5" placeholder="Design a bold editorial poster for an underground electronic music night. Deep cobalt, acid yellow typography, oversized type, strong grid, and a photographic focal point..."></textarea>
+          <div class="prompt-bottom">
+            <span>Be descriptive. You can refine the result afterwards.</span>
+            <button class="button button-primary" id="generate-design" type="button">Generate design <span>↗</span></button>
           </div>
-          <div class="canvas-content" id="canvas-empty">
-            <div class="empty-orbit"><span class="orbit-core">✳</span><i></i><b></b></div>
-            <h2>Your canvas is clear.</h2>
-            <p>Describe what you want in the Copilot panel. When your agent returns an SVG design, it will appear here.</p>
-            <div class="suggestion-chips">
-              <span>Campaign poster</span><span>Social graphic</span><span>Infographic</span>
+          <div class="turnstile-row">
+            <div id="turnstile-widget"></div>
+            <span id="turnstile-help">Security verification is required for hosted generation.</span>
+          </div>
+        </section>
+
+        <section class="image-card">
+          <div class="section-label"><span>02</span> IMAGE STUDIO <span class="model-pill">FLUX.2 KLEIN 4B</span></div>
+          <p class="image-copy">Generate or transform visual assets separately. Upload reference images and describe the change. Your layout and typography stay under the design engine's control.</p>
+          <label class="file-picker" for="image-files"><span class="file-icon">＋</span><span id="image-file-label">Choose up to 4 reference images</span><input id="image-files" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+          <label class="sr-only" for="image-prompt">Describe the image edit</label>
+          <textarea id="image-prompt" rows="3" placeholder="e.g. Keep the subject, change the background to a warm studio setting, improve the lighting..."></textarea>
+          <button class="button button-secondary" id="edit-image-button" type="button" disabled>Edit image with FLUX</button>
+          <div id="generated-image-result" class="generated-result" hidden>
+            <img id="generated-image" alt="FLUX edited result">
+            <div class="generated-actions">
+              <button class="button button-secondary button-small" id="insert-image" type="button" disabled>Insert into design</button>
+              <button class="button button-quiet button-small" id="download-image" type="button" disabled>Download PNG</button>
             </div>
           </div>
-          <iframe id="design-preview" title="Generated design preview" sandbox="" hidden></iframe>
-        </div>
-
-        <div class="editor-panel" id="editor-panel" hidden>
-          <div class="editor-heading">
-            <div><span class="eyebrow">SOURCE</span><strong>Editable SVG</strong></div>
-            <div class="editor-actions">
-              <button class="button button-quiet button-small" id="apply-svg" type="button">Update preview</button>
-              <button class="button button-primary button-small" id="download-svg" type="button">Download SVG <span aria-hidden="true">↗</span></button>
-            </div>
-          </div>
-          <textarea id="svg-source" spellcheck="false" aria-label="Editable SVG source" placeholder="Your agent's SVG source will appear here."></textarea>
-          <p class="editor-note">Edit the vector source directly, then update the preview. SVG files remain scalable and editable in vector design tools.</p>
-        </div>
-
-        <div class="canvas-footer">
-          <span><span class="footer-pulse"></span> Browser-based workspace</span>
-          <span>Generated by your Copilot Studio agent</span>
-        </div>
+        </section>
       </section>
 
-      <section class="copilot-panel" aria-labelledby="copilot-heading">
-        <div class="copilot-header">
-          <div class="copilot-avatar">✳</div>
-          <div class="copilot-title">
-            <p class="eyebrow">YOUR CREATIVE PARTNER</p>
-            <h2 id="copilot-heading">Copilot Studio</h2>
-            <span id="agent-status">Waiting for Microsoft sign-in</span>
+      <section class="right-column">
+        <div class="canvas-header">
+          <div><p class="eyebrow">LIVE WORKSPACE</p><h2 id="design-title">Your canvas</h2><p id="design-summary">Your generated design will appear here.</p></div>
+          <button class="button button-secondary button-small" id="download-design" type="button" disabled>Export HTML ↓</button>
+        </div>
+        <div class="preview-shell">
+          <div class="preview-toolbar"><span class="window-dots"><i></i><i></i><i></i></span><span>DESIGN PREVIEW</span><span class="preview-state">LIVE</span></div>
+          <div class="empty-canvas" id="empty-canvas">
+            <div class="empty-mark">✳</div><h3>A blank canvas is full of possibilities.</h3><p>Write a brief on the left and let Magic Make AI build the first version.</p>
           </div>
-          <span class="agent-live"><i></i> AGENT</span>
+          <iframe id="design-preview" title="Editable design preview" sandbox="" hidden></iframe>
         </div>
 
-        <div class="chat-gate" id="chat-gate">
-          <div class="gate-icon">↗</div>
-          <h3>Connect your Microsoft account</h3>
-          <p>Sign in to start an authenticated session with your configured design agent.</p>
-          <button class="button button-primary" id="gate-sign-in" type="button">Continue with Microsoft <span aria-hidden="true">↗</span></button>
-          <p class="gate-footnote" id="setup-hint">Microsoft sign-in and your Copilot Studio agent need to be configured first.</p>
-        </div>
-        <div id="webchat" class="webchat" aria-label="Copilot Studio conversation" hidden></div>
-        <div class="chat-foot">
-          <span>AI can make mistakes. Review every design before use.</span>
-          <span class="secure-label"><span>●</span> Microsoft sign-in</span>
-        </div>
+        <section class="editor-card" id="design-editor" hidden>
+          <div class="editor-top">
+            <div><p class="eyebrow">03 / SOURCE EDITOR</p><h3>Make it yours.</h3></div>
+            <button class="button button-primary button-small" id="apply-code" type="button">Apply changes</button>
+          </div>
+          <div class="editor-tabs"><button id="html-tab" class="editor-tab active" type="button">HTML</button><button id="css-tab" class="editor-tab" type="button">CSS</button></div>
+          <textarea id="html-editor" class="code-editor" spellcheck="false" aria-label="Editable HTML source" hidden></textarea>
+          <textarea id="css-editor" class="code-editor" spellcheck="false" aria-label="Editable CSS source" hidden></textarea>
+          <p class="editor-hint">Edit the source directly and apply changes to the preview. Generated designs contain no executable JavaScript.</p>
+        </section>
       </section>
     </main>
-    <footer class="site-footer">
-      <span>MAGIC MAKE AI <span class="footer-muted">/ DESIGN WORKSPACE</span></span>
-      <a href="https://github.com/mahimator/Magic-Make-ai" target="_blank" rel="noreferrer">Open source on GitHub ↗</a>
-    </footer>
+
+    <footer class="statusbar"><span id="status" data-kind="info">Ready when you are.</span><span>HTML/CSS by design AI <b>·</b> Images by FLUX</span></footer>
   </div>
   <script src="./assets/app.js"></script>
 </body>
