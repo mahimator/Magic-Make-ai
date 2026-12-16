@@ -23,7 +23,7 @@ def _run(command: List[str], cwd: Path, timeout: int = 120):
 
 class PosterBuildTool(BaseTool):
     name = "poster_build"
-    description = "Write the editable poster HTML, run the static contract checks, render the PNG, and attempt to create the editor and exploded layer view."
+    description = "Validate, render and package the editable HTML poster, then attempt to create its editor and exploded layer view."
     parameters_schema: Dict[str, Any] = {
         "type": "object",
         "properties": {
@@ -89,9 +89,11 @@ class PosterBuildTool(BaseTool):
             }, ensure_ascii=False))
 
         warnings = []
-        editor_status = "not_attempted"
         node = shutil.which("node")
         node_modules = SCRIPT_DIR / "node_modules" / "puppeteer-core"
+        wire_status = "not_attempted"
+        verify_status = "not_attempted"
+        layers_status = "not_attempted"
         if not node:
             warnings.append("Node.js is unavailable; editor, layer view and browser verification were not built.")
         elif not node_modules.exists():
@@ -100,15 +102,18 @@ class PosterBuildTool(BaseTool):
             try:
                 wired = _run([node, str(SCRIPT_DIR / "wire-editor.mjs"), str(index_html)], project, timeout=90)
                 if wired.returncode != 0:
+                    wire_status = "failed"
                     warnings.append("Editor wiring failed: " + (wired.stderr or wired.stdout)[-1500:])
                 else:
+                    wire_status = "built"
                     verify = _run([node, str(SCRIPT_DIR / "verify.mjs"), str(index_html)], project, timeout=150)
+                    verify_status = "passed" if verify.returncode == 0 else "failed"
                     if verify.returncode != 0:
                         warnings.append("Browser verification reported issues: " + (verify.stderr or verify.stdout)[-1500:])
                     exploded = _run([node, str(SCRIPT_DIR / "explode.mjs"), str(index_html)], project, timeout=150)
+                    layers_status = "built" if exploded.returncode == 0 else "failed"
                     if exploded.returncode != 0:
                         warnings.append("Layer breakdown failed: " + (exploded.stderr or exploded.stdout)[-1500:])
-                    editor_status = "built"
             except Exception as exc:
                 warnings.append(f"Editor verification could not complete: {type(exc).__name__}: {exc}")
 
@@ -119,15 +124,18 @@ class PosterBuildTool(BaseTool):
             "png_path": str(png_path),
             "editor_html_path": str(project / "editor.html") if (project / "editor.html").is_file() else None,
             "layers_html_path": str(project / "layers.html") if (project / "layers.html").is_file() else None,
-            "editor_status": editor_status,
+            "editor_status": wire_status,
+            "browser_verification": verify_status,
+            "layers_status": layers_status,
             "contract_check": check.stdout.strip(),
             "render_output": render.stdout.strip(),
             "warnings": warnings,
+            "visual_review_required": True,
         }
         (project / "build-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         try:
             record_artifact(str(png_path), tool_name="poster_build", role="final", kind="image", label="Rendered poster", out_dir=str(project))
-            record_artifact(str(index_html), tool_name="poster_build", role="source", kind="file", label="Editable poster HTML", out_dir=str(project))
+            record_artifact(str(index_html), tool_name="poster_build", role="source", kind="html", label="Editable poster HTML", out_dir=str(project))
         except Exception:
             pass
         return self.ok(json.dumps(report, ensure_ascii=False))

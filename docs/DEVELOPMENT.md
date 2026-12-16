@@ -2,31 +2,55 @@
 
 ## Current baseline
 
-The initial source baseline is imported from GenClaw. Its Python package remains under `src/cc_genclaw` temporarily to minimise risky mechanical changes during the initial import. This is intentional and will be reconsidered after the runtime and import graph are mapped.
+The agent runtime and core generation tools are imported from GenClaw. The editable poster starter, editor, replay components, validation scripts and reference material are vendored from Editable-Design under its Apache-2.0 licence.
 
-## Setup
+The inherited Python package remains under `src/cc_genclaw` temporarily to avoid a risky mechanical rename before the runtime has been fully mapped.
 
-The inherited project uses Python and Chainlit:
+## Python setup
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
-playwright install chromium
-cp config.genclaw.example.yaml config.yaml
+cp config.example.yaml config.yaml
 ```
 
-The inherited configuration is a reference only. Do not add real API keys to tracked files. Model and image-generation settings will be reviewed before enabling any paid provider.
+Configure an OpenAI-compatible reasoning endpoint in the local `config.yaml`. NVIDIA NIM is supported when the selected model is enabled for the account. Keep real credentials out of Git.
 
-## Run inherited UI
+## Poster tooling setup
+
+Editable-Design's browser utilities require Node.js 22.12 or newer, npm dependencies and a Chromium-based browser.
+
+```bash
+node --version
+npm ci --prefix vendor/editable-design/scripts
+```
+
+Install Chrome/Chromium or configure `EDITABLE_DESIGN_BROWSER` to point to a Chromium executable. The PNG renderer uses a headless browser. The editor wiring, visual verification and layer breakdown additionally require the vendored Puppeteer Core dependency.
+
+## Brand asset directory
+
+Set `MAGIC_MAKE_BRAND_SOURCE_DIR` in `config.yaml` to the approved brand asset directory. The directory is read-only. Generated projects, copied assets, manifests, previews and run traces are stored separately under `MAGIC_MAKE_RUNS_DIR`.
+
+Do not copy confidential brand assets into the Git repository.
+
+## Run the inherited UI
 
 ```bash
 chainlit run src/cc_genclaw/ui/chainlit_app.py -w
 ```
 
-This launches the inherited GenClaw prototype, not yet the finished Magic Make AI product.
+The UI is still the inherited Chainlit shell. The poster tools are registered in the GenClaw runtime and are available to the agent.
 
-## Rules
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The unit tests cover project creation, read-only asset search, asset import provenance and session-path restrictions. Browser rendering still requires a local Chromium installation and should be tested separately.
+
+## Development rules
 
 - Keep changes small and testable.
 - Preserve upstream attribution and licence notices.
