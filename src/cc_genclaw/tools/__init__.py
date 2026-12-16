@@ -9,6 +9,7 @@ from .i2i import I2ITool
 from .poster_build import PosterBuildTool
 from .poster_import_asset import PosterImportAssetTool
 from .poster_project import PosterProjectTool
+from .poster_review import PosterReviewTool
 from .reason import ReasonTool
 from .search import SearchTool
 from .t2i import T2ITool
@@ -19,7 +20,7 @@ from .vlm_review import VLMReviewTool
 __all__ = [
     "BaseTool",
     "TodoWriteTool", "ToolSearchTool",
-    "BrandAssetSearchTool", "PosterProjectTool", "PosterImportAssetTool", "PosterBuildTool",
+    "BrandAssetSearchTool", "PosterProjectTool", "PosterImportAssetTool", "PosterBuildTool", "PosterReviewTool",
     "T2ITool", "I2ITool", "SearchTool", "ReasonTool", "FormatPromptTool",
     "CodeSceneDraftTool", "CodeTextDraftTool", "VLMReviewTool",
     "register_tools", "default_tools",
