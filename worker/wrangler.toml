@@ -1,0 +1,11 @@
+name = "magic-make-ai-image-api"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGIN = "https://mahimator.github.io"
+DEBUG_ERRORS = "false"
