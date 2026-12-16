@@ -1,50 +1,35 @@
 # Magic Make AI
 
-An autonomous graphic-design agent built on the GenClaw agent harness and the Editable-Design production toolkit.
+**Magic Make AI is a browser-based graphic design workspace hosted on GitHub Pages and powered by a Microsoft Copilot Studio agent.**
 
-**Status:** active foundation and first poster workflow integration.
+The website provides Microsoft sign-in, a Copilot Studio conversation, an SVG preview canvas, direct SVG source editing, and SVG export. GitHub Pages serves the frontend. Microsoft Entra ID handles authentication. Copilot Studio provides the agent intelligence and design-generation instructions.
 
-## What this is
+## Product architecture
 
-Magic Make AI turns a creative brief into an editable, rendered and quality-checked visual deliverable. The model acts as creative director and orchestrator; specialised tools handle brand asset discovery, composition, rendering, inspection and export.
+- **Website:** static HTML, CSS, and JavaScript in `site/`, deployed directly from GitHub Pages.
+- **Identity:** Microsoft Entra ID using MSAL in the browser.
+- **Agent:** Microsoft Copilot Studio over Direct Line, with Entra ID single sign-on.
+- **Design output:** the agent returns self-contained SVG in a fenced `svg` code block. The website sanitizes it, previews it, lets the user edit its source, and exports the SVG.
+- **Hosting:** GitHub Pages and GitHub Actions. No local Python server or separate application host is required.
 
-The first milestone is a reliable corporate poster workflow. The architecture is intended to expand to social graphics, infographics, brochures and presentations.
+## Setup
 
-## Current foundation
+Follow [the GitHub Pages and Copilot Studio setup guide](docs/GITHUB_PAGES_COPILOT_SETUP.md).
 
-- GenClaw agent runtime, perception, planning, sessions, tool discovery and image/text design tools.
-- Editable-Design's fixed-canvas poster starter, HTML layer editor, replay components, validation and rendering scripts.
-- Project-local skills for poster design, brand intelligence and layout research.
-- Read-only corporate asset search and import tools with provenance tracking.
-- Poster project creation, fixed-canvas contract checks, PNG rendering and Chromium-based PDF export.
+The browser configuration lives in `site/assets/config.js`. It contains public app identifiers and the Copilot Studio token endpoint only. Never add client secrets or private credentials to the repository.
 
-## Principles
+## Design principles
 
-- Brand source files are read-only.
-- Explicit approved brand rules outrank observed patterns and general design research.
-- Never invent facts, dates, prices, logos, slogans, brand rules or approved assets.
-- Prefer editable, structured design documents over flattened-only images.
-- Render and inspect every deliverable before calling it complete.
-- Keep model providers and renderers replaceable.
-- Never commit API keys, confidential brand files or generated client deliverables.
+- Respect supplied brand guidelines and approved assets.
+- Never invent facts, dates, prices, logos, slogans, brand rules, or approved assets.
+- Keep source brand files read-only.
+- Prefer editable vector output over flattened-only graphics.
+- Review generated designs before production use.
 
-## Upstream provenance
+## Legacy development material
 
-- [GenClaw](https://github.com/yejy53/GenClaw), MIT. Its licence is retained at the repository root and provenance is documented in [docs/UPSTREAM.md](docs/UPSTREAM.md).
-- [Editable-Design](https://github.com/yejy53/Editable-Design), Apache-2.0. The relevant skill, editor, poster starter, references and scripts are vendored under [vendor/editable-design](vendor/editable-design), with its licence and notices retained.
+The repository currently retains the earlier GenClaw and Python/Chainlit prototype, plus its upstream notices and source. That prototype is not used by the GitHub Pages website or its deployment workflow. The hosted product path is the static website in `site/`.
 
-This repository was populated by importing source files. It is not a GitHub-native fork of GenClaw.
+## License and upstream notices
 
-## Development
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-
-The inherited UI uses Python and Chainlit. Editable-Design's browser tools require Node.js 22.12+ and a Chromium-based browser. Install the browser automation dependency with:
-
-```bash
-npm ci --prefix vendor/editable-design/scripts
-```
-
-Copy `config.example.yaml` to `config.yaml` and configure an approved OpenAI-compatible reasoning endpoint. NVIDIA NIM can be used when the selected model is enabled on the account. Image generation remains disabled by default.
-
-No production model endpoint, API key or corporate asset directory is configured by default.
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for licensing and upstream provenance.
