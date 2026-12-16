@@ -8,4 +8,5 @@ binding = "AI"
 
 [vars]
 ALLOWED_ORIGIN = "https://mahimator.github.io"
+DESIGN_MODEL = "z-ai/glm-5.3:free"
 DEBUG_ERRORS = "false"
