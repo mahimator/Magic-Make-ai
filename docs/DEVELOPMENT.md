@@ -26,7 +26,7 @@ node --version
 npm ci --prefix vendor/editable-design/scripts
 ```
 
-Install Chrome/Chromium or configure `EDITABLE_DESIGN_BROWSER` to point to a Chromium executable. The PNG renderer uses a headless browser. The editor wiring, visual verification and layer breakdown additionally require the vendored Puppeteer Core dependency.
+Install Chrome/Chromium or configure `EDITABLE_DESIGN_BROWSER` to point to a Chromium executable. The PNG renderer uses a headless browser. The PDF exporter uses Puppeteer Core to create a single-page PDF with live vector text and geometry. The editor wiring, visual verification and layer breakdown additionally require the vendored Puppeteer Core dependency.
 
 ## Brand asset directory
 
@@ -48,7 +48,7 @@ The UI is still the inherited Chainlit shell. The poster tools are registered in
 python -m unittest discover -s tests -v
 ```
 
-The unit tests cover project creation, read-only asset search, asset import provenance and session-path restrictions. Browser rendering still requires a local Chromium installation and should be tested separately.
+The unit tests cover project creation, read-only asset search, asset import provenance and session-path restrictions. Browser rendering and PDF export require a local Chromium installation and should be tested separately.
 
 ## Development rules
 

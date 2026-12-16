@@ -15,7 +15,8 @@ The first milestone is a reliable corporate poster workflow. The architecture is
 - GenClaw agent runtime, perception, planning, sessions, tool discovery and image/text design tools.
 - Editable-Design's fixed-canvas poster starter, HTML layer editor, replay components, validation and rendering scripts.
 - Project-local skills for poster design, brand intelligence and layout research.
-- A read-only brand-source boundary and separate generated project directories.
+- Read-only corporate asset search and import tools with provenance tracking.
+- Poster project creation, fixed-canvas contract checks, PNG rendering and Chromium-based PDF export.
 
 ## Principles
 
@@ -38,7 +39,7 @@ This repository was populated by importing source files. It is not a GitHub-nati
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-The inherited UI uses Python and Chainlit. Editable-Design's browser tools require Node.js 22.12+ and a Chromium-based browser. Its scripts use Puppeteer Core; install their dependencies with:
+The inherited UI uses Python and Chainlit. Editable-Design's browser tools require Node.js 22.12+ and a Chromium-based browser. Install the browser automation dependency with:
 
 ```bash
 npm ci --prefix vendor/editable-design/scripts

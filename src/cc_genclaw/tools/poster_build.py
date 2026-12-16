@@ -15,6 +15,7 @@ from .base import BaseTool
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VENDOR_ROOT = REPO_ROOT / "vendor" / "editable-design"
 SCRIPT_DIR = VENDOR_ROOT / "scripts"
+PDF_EXPORT = REPO_ROOT / "scripts" / "export-poster-pdf.mjs"
 
 
 def _run(command: List[str], cwd: Path, timeout: int = 120):
@@ -23,7 +24,7 @@ def _run(command: List[str], cwd: Path, timeout: int = 120):
 
 class PosterBuildTool(BaseTool):
     name = "poster_build"
-    description = "Validate, render and package the editable HTML poster, then attempt to create its editor and exploded layer view."
+    description = "Validate, render the PNG and PDF, and package the editable HTML poster, then attempt to create its editor and exploded layer view."
     parameters_schema: Dict[str, Any] = {
         "type": "object",
         "properties": {
@@ -91,15 +92,25 @@ class PosterBuildTool(BaseTool):
         warnings = []
         node = shutil.which("node")
         node_modules = SCRIPT_DIR / "node_modules" / "puppeteer-core"
+        pdf_path = output_dir / "poster.pdf"
+        pdf_status = "not_attempted"
         wire_status = "not_attempted"
         verify_status = "not_attempted"
         layers_status = "not_attempted"
         if not node:
-            warnings.append("Node.js is unavailable; editor, layer view and browser verification were not built.")
+            warnings.append("Node.js is unavailable; PDF, editor, layer view and browser verification were not built.")
         elif not node_modules.exists():
-            warnings.append("Editable-Design Node dependencies are not installed. Run npm ci --prefix vendor/editable-design/scripts to enable editor and visual verification.")
+            warnings.append("Editable-Design Node dependencies are not installed. Run npm ci --prefix vendor/editable-design/scripts to enable PDF, editor and visual verification.")
         else:
             try:
+                if PDF_EXPORT.is_file():
+                    pdf = _run([node, str(PDF_EXPORT), str(index_html), str(pdf_path)], project, timeout=150)
+                    pdf_status = "built" if pdf.returncode == 0 and pdf_path.is_file() else "failed"
+                    if pdf_status == "failed":
+                        warnings.append("PDF export failed: " + (pdf.stderr or pdf.stdout)[-1500:])
+                else:
+                    warnings.append("The first-party PDF export script is missing.")
+
                 wired = _run([node, str(SCRIPT_DIR / "wire-editor.mjs"), str(index_html)], project, timeout=90)
                 if wired.returncode != 0:
                     wire_status = "failed"
@@ -115,15 +126,17 @@ class PosterBuildTool(BaseTool):
                     if exploded.returncode != 0:
                         warnings.append("Layer breakdown failed: " + (exploded.stderr or exploded.stdout)[-1500:])
             except Exception as exc:
-                warnings.append(f"Editor verification could not complete: {type(exc).__name__}: {exc}")
+                warnings.append(f"Browser export or editor verification could not complete: {type(exc).__name__}: {exc}")
 
         report = {
             "status": "success",
             "canvas": {"width": width, "height": height},
             "index_html_path": str(index_html),
             "png_path": str(png_path),
+            "pdf_path": str(pdf_path) if pdf_path.is_file() else None,
             "editor_html_path": str(project / "editor.html") if (project / "editor.html").is_file() else None,
             "layers_html_path": str(project / "layers.html") if (project / "layers.html").is_file() else None,
+            "pdf_status": pdf_status,
             "editor_status": wire_status,
             "browser_verification": verify_status,
             "layers_status": layers_status,
@@ -135,6 +148,8 @@ class PosterBuildTool(BaseTool):
         (project / "build-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         try:
             record_artifact(str(png_path), tool_name="poster_build", role="final", kind="image", label="Rendered poster", out_dir=str(project))
+            if pdf_path.is_file():
+                record_artifact(str(pdf_path), tool_name="poster_build", role="final_pdf", kind="file", label="Poster PDF", out_dir=str(project))
             record_artifact(str(index_html), tool_name="poster_build", role="source", kind="html", label="Editable poster HTML", out_dir=str(project))
         except Exception:
             pass
