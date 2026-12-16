@@ -108,10 +108,18 @@ export default {
     }
 
     if (url.pathname === "/api/design" && request.method === "POST") {
-      if (!origin || (origin !== expectedOrigin &&
+      const designBearer = request.headers.get("Authorization") || "";
+      const hasDesignCopilotToken = Boolean(env.COPILOT_API_TOKEN) &&
+        designBearer === `Bearer ${env.COPILOT_API_TOKEN}`;
+      if ((origin && origin !== expectedOrigin &&
           origin !== "http://localhost:8788" &&
-          origin !== "http://127.0.0.1:8788")) {
-        return json({ error: "Design generation is only available from the configured website." }, 403, cors);
+          origin !== "http://127.0.0.1:8788") || (!origin && !hasDesignCopilotToken)) {
+        return json({ error: "Use the configured website or an authorized Copilot integration." }, 403, cors);
+      }
+
+      const designBodyLength = Number(request.headers.get("Content-Length") || 0);
+      if (designBodyLength > 140000) {
+        return json({ error: "Design revision payload is too large." }, 413, cors);
       }
 
       let payload;
@@ -127,14 +135,16 @@ export default {
       const previousHtml = typeof payload.html === "string" ? payload.html.slice(0, 60000) : "";
       const previousCss = typeof payload.css === "string" ? payload.css.slice(0, 60000) : "";
 
-      let verified = false;
-      try {
-        verified = await verifyTurnstile(payload.turnstileToken, request, env);
-      } catch (error) {
-        return json({ error: error.message }, 503, cors);
-      }
-      if (!verified) {
-        return json({ error: "Security check failed. Please retry the verification." }, 403, cors);
+      if (origin) {
+        let verified = false;
+        try {
+          verified = await verifyTurnstile(payload.turnstileToken, request, env);
+        } catch (error) {
+          return json({ error: error.message }, 503, cors);
+        }
+        if (!verified) {
+          return json({ error: "Security check failed. Please retry the verification." }, 403, cors);
+        }
       }
       if (!env.OPENROUTER_API_KEY) {
         return json({ error: "Design generation is not configured: OPENROUTER_API_KEY is missing." }, 503, cors);
