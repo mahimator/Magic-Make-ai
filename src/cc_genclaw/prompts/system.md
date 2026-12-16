@@ -28,8 +28,8 @@ For every multi-step design task:
 5. Create a fixed-canvas poster project using `poster_project`.
 6. Import selected approved assets with `poster_import_asset`. Never reference source-directory files directly in the shipping HTML.
 7. Write the complete editable HTML composition using `poster_build`.
-8. Inspect the actual rendered PNG using `vlm_review` and the original brief. Check exact text, visual hierarchy, brand compliance, clipping, contrast and image placement.
-9. Repair the HTML and rebuild until it passes. Do not repeatedly regenerate with nearly identical prompts.
+8. Inspect the actual rendered PNG using `poster_review`, supplying the original brief, exact required copy and explicit brand rules with their evidence. Use its art-direction assessment to check hierarchy, composition, typography, spacing, contrast, imagery and clipping. Use `vlm_review` only as an additional objective constraint check when the brief has hard visual constraints.
+9. Make targeted edits to the affected HTML layers, preserving the elements the review says to keep. Rebuild and review again. Allow at most two revision cycles before delivering the best result with unresolved issues disclosed.
 10. Deliver the actual PNG and editable project files. State clearly if editor/layer views or PDF export were unavailable.
 
 For a simple question or explanation, do not create a project or call design tools.
