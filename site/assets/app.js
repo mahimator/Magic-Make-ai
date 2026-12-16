@@ -116,6 +116,8 @@
     if (!msalInstance || !currentAccount) return;
     try {
       await msalInstance.logoutPopup({ account: currentAccount });
+      if (directLineInstance && typeof directLineInstance.end === "function") directLineInstance.end();
+      directLineInstance = null;
       currentAccount = null;
       chat.replaceChildren();
       setSignedIn(null);
@@ -239,7 +241,6 @@
         username: currentAccount.name || currentAccount.username,
         locale: "en-US",
         styleOptions: {
-          hideUploadButton: false,
           bubbleBorderRadius: 16,
           bubbleFromUserBorderRadius: 16,
           backgroundColor: "transparent",
