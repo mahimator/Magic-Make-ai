@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grant Thornton Uganda — Social Media Template Studio</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            gt: {
+              purple: '#4F2D7F',
+              light: '#A06DFF',
+              deep: '#2B044D',
+              offwhite: '#F5F3F2',
+              lime: '#78BE20',
+              coral: '#E85A3F',
+              gold: '#F4C430',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --gt-purple: #4F2D7F;
+      --gt-light: #A06DFF;
+      --gt-deep: #2B044D;
+      --gt-white: #FFFFFF;
+      --gt-offwhite: #F5F3F2;
+      --gt-lime: #78BE20;
+      --gt-coral: #E85A3F;
+      --gt-gold: #F4C430;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F5F3F2;
+      color: #1A1226;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F5F3F2; }
+    ::-webkit-scrollbar-thumb { background: #CBC2D8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4F2D7F; }
+
+    /* Color Theme Classes */
+    .theme-purple { background-color: #4F2D7F; color: #FFFFFF; }
+    .theme-deep { background-color: #2B044D; color: #FFFFFF; }
+    .theme-white { background-color: #FFFFFF; color: #2B044D; }
+    .theme-offwhite { background-color: #F5F3F2; color: #2B044D; }
+
+    /* Container query powered responsive post frame */
+    .gt-post {
+      container-type: inline-size;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    .gt-backdrop-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .gt-inner-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Studio card hover */
+    .tpl-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tpl-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 36px -14px rgba(43, 4, 77, 0.28);
+    }
+
+    /* Modal & Toast animations */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop { animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-in { animation: toastIn 0.25s ease forwards; }
+
+    /* Ribbon photo mask shapes */
+    .mask-arch { border-radius: 999px 0 0 999px; }
+    .mask-blob { border-radius: 42% 0 0 58% / 50% 0 0 50%; }
+    .mask-angle { clip-path: polygon(18% 0, 100% 0, 100% 100%, 0% 100%); }
+    .mask-soft { border-radius: 22px; }
+    .mask-circle { border-radius: 9999px; }
+
+    /* Custom file input button */
+    input[type="file"]::file-selector-button {
+      background: #4F2D7F;
+      color: #fff;
+      border: 0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    input[type="file"]::file-selector-button:hover { background: #2B044D; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#4F2D7F]/15 shadow-sm">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="top-brand-logo" class="shrink-0"></div>
+            <div class="hidden sm:flex items-center gap-2">
+              <span class="h-5 w-px bg-gray-200"></span>
+              <span class="text-xs font-bold text-[#2B044D] tracking-tight">Uganda Social Studio</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4F2D7F]/10 text-[#4F2D7F] uppercase tracking-wider">50 Templates</span>
+            </div>
+          </div>
+          <!-- Mobile Export -->
+          <div class="flex xl:hidden items-center gap-2">
+            <button onclick="exportActiveRatio()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4F2D7F] text-white hover:bg-[#2B044D] transition">Export</button>
+          </div>
+        </div>
+
+        <!-- Ratio Tabs -->
+        <nav id="ratio-tabs" class="flex items-center gap-1 overflow-x-auto pb-1 xl:pb-0" aria-label="Aspect Ratio Suites"></nav>
+
+        <!-- Desktop Export Controls -->
+        <div class="hidden xl:flex items-center gap-2.5 shrink-0">
+          <button onclick="exportActiveRatio()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#4F2D7F]/25 text-[#4F2D7F] bg-white hover:bg-[#F5F3F2] transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+            <span id="btn-export-ratio-text">Export Active Ratio (.html)</span>
+          </button>
+          <button onclick="exportAllFiveRatios()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#4F2D7F] text-white hover:bg-[#2B044D] shadow-sm transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export All 5 Ratios
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STUDIO BANNER -->
+  <section class="bg-[#2B044D] text-white relative overflow-hidden">
+    <svg class="absolute right-0 top-0 h-full w-auto opacity-20 pointer-events-none" viewBox="0 0 420 120" fill="none">
+      <circle cx="340" cy="60" r="115" stroke="#A06DFF" stroke-width="22"/>
+      <circle cx="295" cy="115" r="78" stroke="#4F2D7F" stroke-width="18"/>
+    </svg>
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 py-5 relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 id="suite-title" class="text-xl sm:text-2xl font-bold tracking-tight">1:1 Square Suite</h1>
+          <span id="suite-meta" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#A06DFF]/25 text-[#EFE7FF] border border-[#A06DFF]/40">1080 × 1080 px • 10 Real-World Templates</span>
+        </div>
+        <p class="text-xs sm:text-sm text-white/75 mt-1">
+          Modeled on Grant Thornton Uganda’s actual posts with curved photo masks, full text hierarchy, campaign accents, and selectable brand backdrops.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap text-[11px]">
+        <button onclick="exportAllFiveRatios()" class="xl:hidden px-3 py-1.5 rounded-lg bg-[#A06DFF] text-[#2B044D] font-bold">Export All 5 Ratios</button>
+        <div class="hidden lg:flex items-center gap-2.5 bg-white/10 border border-white/15 px-3 py-2 rounded-xl">
+          <span class="text-white/55 uppercase font-semibold tracking-wider text-[10px]">Accents</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#A06DFF] inline-block"></i>#A06DFF</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#78BE20] inline-block"></i>#78BE20</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#E85A3F] inline-block"></i>#E85A3F</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#F4C430] inline-block"></i>#F4C430</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY GRID -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="studio-gallery" class="grid gap-6 sm:gap-7"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#4F2D7F]/10 bg-white py-5 mt-6">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <div><strong class="text-[#4F2D7F]">Grant Thornton Uganda</strong> • Audit | Tax | Advisory | Business Process Solutions</div>
+      <div>3rd Floor, Lugogo One, Plot 23, Lugogo Bypass • www.gtuganda.co.ug</div>
+    </div>
+  </footer>
+
+  <!-- LIVE CUSTOMIZER MODAL -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#140524]/80 backdrop-blur-sm p-2 sm:p-4 lg:p-6">
+    <div class="modal-pop bg-white rounded-2xl shadow-2xl w-full max-w-[1440px] h-[94vh] flex flex-col overflow-hidden border border-[#4F2D7F]/20">
+      <!-- Modal Top Bar -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-gray-200 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modal-ratio-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#4F2D7F] text-white shrink-0">1:1</span>
+          <h2 id="modal-tpl-name" class="text-sm sm:text-base font-bold text-[#2B044D] truncate">Template Customizer</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copySingleHTML()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#4F2D7F]/25 text-[#4F2D7F] hover:bg-[#F5F3F2] transition cursor-pointer">Copy HTML</button>
+          <button onclick="downloadSingleHTML()" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4F2D7F] text-white hover:bg-[#2B044D] transition cursor-pointer">Download Single (.html)</button>
+          <button onclick="closeEditor()" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-[#2B044D] transition cursor-pointer" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Split View -->
+      <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <!-- Live Canvas -->
+        <div class="flex-1 bg-[#E7E2EE] flex items-center justify-center p-4 sm:p-8 overflow-auto">
+          <div id="modal-canvas-host" class="w-full flex items-center justify-center"></div>
+        </div>
+
+        <!-- Inspector Sidebar -->
+        <aside class="w-full lg:w-[400px] xl:w-[420px] border-t lg:border-t-0 lg:border-l border-gray-200 bg-white flex flex-col h-[46vh] lg:h-full shrink-0">
+          <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+
+            <!-- Color Theme -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Color Theme</label>
+              <div id="theme-buttons" class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Campaign Accent Color -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Campaign Accent</label>
+              <div id="accent-buttons" class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Backdrop Preset & Logo Variant -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Backdrop Preset</label>
+                <select id="backdrop-select" onchange="setOpt('backdrop', this.value)" class="w-full px-2.5 py-2 rounded-lg border border-gray-300 text-xs font-medium text-[#2B044D] focus:outline-none focus:border-[#4F2D7F]">
+                  <option value="minimal-curve">Minimal Line Curve</option>
+                  <option value="shiny-arc">Shiny Ribbon Arc</option>
+                  <option value="watermark-ring">Subtle Watermark Ring</option>
+                  <option value="diamond-light">Diamond Grid Light</option>
+                  <option value="solid">Solid Clean</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Logo Variant</label>
+                <select id="logo-select" onchange="setOpt('logoVariant', this.value)" class="w-full px-2.5 py-2 rounded-lg border border-gray-300 text-xs font-medium text-[#2B044D] focus:outline-none focus:border-[#4F2D7F]">
+                  <option value="white">White (Dark BG)</option>
+                  <option value="color">Full-Color Purple</option>
+                  <option value="black">Black / Dark</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Photo / Visual Controls -->
+            <div class="p-3 rounded-xl bg-[#F5F3F2] border border-gray-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-[#2B044D]">Visual / Photo Slot</label>
+                <button onclick="clearCustomPhoto()" class="text-[10px] font-semibold text-[#4F2D7F] hover:underline cursor-pointer">Reset Scene</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="scene-select" onchange="setScene(this.value)" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs text-[#2B044D]">
+                  <option value="portrait">Executive Portrait</option>
+                  <option value="team">Team / Ceremony</option>
+                  <option value="building">Lugogo One Office</option>
+                  <option value="sports">Sports Gala Pitch</option>
+                  <option value="graduates">Academy Graduates</option>
+                  <option value="meeting">Boardroom Advisory</option>
+                </select>
+                <select id="mask-select" onchange="setOpt('maskShape', this.value)" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs text-[#2B044D]">
+                  <option value="mask-arch">Curved Arch Mask</option>
+                  <option value="mask-blob">Organic Ribbon</option>
+                  <option value="mask-angle">Diagonal Cut</option>
+                  <option value="mask-soft">Soft Rounded</option>
+                </select>
+              </div>
+              <input type="file" id="photo-upload-input" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-[11px] text-gray-600 pt-1" />
+            </div>
+
+            <hr class="border-gray-100" />
+
+            <!-- Editable Text Fields -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Content Fields</label>
+                <button onclick="resetActiveTemplate()" class="text-[11px] font-semibold text-[#4F2D7F] hover:underline cursor-pointer">Reset Default</button>
+              </div>
+              <div id="content-fields-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE GRANT THORNTON SVG LOGO LOCKUPS (WHITE, BLACK, FULL-COLOR)
+    // =========================================================================
+    function gtLogoSVG(variant = 'color', height = 26, iconOnly = false) {
+      const uid = Math.random().toString(36).slice(2, 8);
+      const vb = iconOnly ? '0 0 44 44' : '0 0 245 44';
+      const txtColor = variant === 'white' ? '#FFFFFF' : variant === 'black' ? '#111111' : '#2B044D';
+      const stroke = variant === 'white' ? '#FFFFFF' : '#111111';
+
+      let mark = '';
+      if (variant === 'color') {
+        mark = `
+          <defs>
+            <linearGradient id="lgA-${uid}" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#A06DFF"/><stop offset="100%" stop-color="#4F2D7F"/>
+            </linearGradient>
+            <linearGradient id="lgB-${uid}" x1="40" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F2D7F"/><stop offset="100%" stop-color="#2B044D"/>
+            </linearGradient>
+          </defs>
+          <g transform="translate(2,2)">
+            <circle cx="20" cy="20" r="19" fill="url(#lgA-${uid})"/>
+            <path d="M20 1C30 4 36 14 33 25C29 14 19 8 8 11C11 5 15 2 20 1Z" fill="#B996FF" opacity="0.85"/>
+            <path d="M39 20C36 30 26 36 15 33C26 29 32 19 29 8C35 11 38 15 39 20Z" fill="url(#lgB-${uid})"/>
+            <path d="M20 39C10 36 4 26 7 15C11 26 21 32 32 29C29 35 25 38 20 39Z" fill="#6F44B0"/>
+            <path d="M1 20C4 10 14 4 25 7C14 11 8 21 11 32C5 29 2 25 1 20Z" fill="#3B1A6B"/>
+            <circle cx="20" cy="20" r="8.4" fill="#FFFFFF"/>
+          </g>`;
+      } else {
+        mark = `
+          <g transform="translate(2,2)">
+            <circle cx="20" cy="20" r="18.2" stroke="${stroke}" stroke-width="2.1"/>
+            <path d="M20 1.8C28 7 31 18 24 28C19 35 10 36.8 5.8 31" stroke="${stroke}" stroke-width="1.9" fill="none"/>
+            <path d="M38.2 20C33 28 22 31 12 24C5 19 3.2 10 9 5.8" stroke="${stroke}" stroke-width="1.9" fill="none"/>
+            <path d="M20 38.2C12 33 9 22 16 12C21 5 30 3.2 34.2 9" stroke="${stroke}" stroke-width="1.9" fill="none"/>
+            <path d="M1.8 20C7 12 18 9 28 16C35 21 36.8 30 31 34.2" stroke="${stroke}" stroke-width="1.9" fill="none"/>
+          </g>`;
+      }
+
+      const wordmark = iconOnly ? '' : `<text x="52" y="29" fill="${txtColor}" font-family="Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.025em">Grant Thornton</text>`;
+      return `<svg height="${height}" viewBox="${vb}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Grant Thornton">${mark}${wordmark}</svg>`;
+    }
+
+    // =========================================================================
+    // 2. AUTHENTIC BACKDROP PRESET LIBRARY (SVG / CSS)
+    // =========================================================================
+    function getBackdropHTML(preset, themeId) {
+      const dark = themeId === 'theme-purple' || themeId === 'theme-deep';
+      if (preset === 'solid') return '';
+
+      if (preset === 'minimal-curve') {
+        const stroke = dark ? 'rgba(255,255,255,0.28)' : 'rgba(79,45,127,0.16)';
+        return `
+        <div class="gt-backdrop-layer">
+          <svg width="100%" height="100%" viewBox="0 0 600 400" preserveAspectRatio="xMaxYMid slice" fill="none">
+            <path d="M380 -40 C260 120, 290 290, 440 440" stroke="${stroke}" stroke-width="1.4"/>
+            <path d="M470 -30 C350 110, 390 270, 560 410" stroke="${stroke}" stroke-width="1.2"/>
+            <rect x="445" y="135" width="210" height="210" rx="52" transform="rotate(32 445 135)" stroke="${stroke}" stroke-width="1.2"/>
+          </svg>
+        </div>`;
+      }
+
+      if (preset === 'shiny-arc') {
+        return `
+        <div class="gt-backdrop-layer">
+          <svg width="100%" height="100%" viewBox="0 0 600 400" preserveAspectRatio="none" fill="none">
+            <path d="M-20 -20 L210 -20 C160 190, 280 310, 490 280 L620 420 L-20 420 Z" fill="${dark ? 'rgba(160,109,255,0.28)' : 'rgba(79,45,127,0.08)'}"/>
+            <path d="M120 -20 C175 185, 315 265, 620 205 L620 420 L-20 420 Z" fill="${dark ? 'rgba(43,4,77,0.28)' : 'rgba(160,109,255,0.08)'}"/>
+          </svg>
+        </div>`;
+      }
+
+      if (preset === 'watermark-ring') {
+        const s = dark ? 'rgba(255,255,255,0.075)' : 'rgba(79,45,127,0.055)';
+        return `
+        <div class="gt-backdrop-layer">
+          <svg style="position:absolute; right:-12%; bottom:-20%; width:82%; height:auto;" viewBox="0 0 320 320" fill="none">
+            <circle cx="160" cy="160" r="136" stroke="${s}" stroke-width="26"/>
+            <path d="M160 24C218 66 238 148 188 216C150 268 88 282 54 240" stroke="${s}" stroke-width="22"/>
+            <path d="M296 160C254 218 172 238 104 188C52 150 38 88 80 54" stroke="${s}" stroke-width="22"/>
+          </svg>
+        </div>`;
+      }
+
+      if (preset === 'diamond-light') {
+        const dStroke = dark ? 'rgba(255,255,255,0.08)' : 'rgba(79,45,127,0.065)';
+        const id = 'dia-' + Math.random().toString(36).slice(2, 7);
+        return `
+        <div class="gt-backdrop-layer">
+          <svg width="100%" height="100%">
+            <defs>
+              <pattern id="${id}" width="56" height="56" patternUnits="userSpaceOnUse">
+                <path d="M28 2 L54 28 L28 54 L2 28 Z" fill="none" stroke="${dStroke}" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#${id})"/>
+          </svg>
+        </div>`;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 3. CURATED BUILT-IN CORPORATE VECTOR SCENES (NO BROKEN EXTERNAL URLS)
+    // =========================================================================
+    function getSceneSVG(scene, customDataUrl = null) {
+      if (customDataUrl) {
+        return `<img src="${customDataUrl}" alt="Uploaded visual" style="width:100%; height:100%; object-fit:cover; object-position:center top; display:block;" />`;
+      }
+      if (scene === 'portrait') {
+        return `<svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+          <defs><linearGradient id="sp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4F2D7F"/><stop offset="100%" stop-color="#2B044D"/></linearGradient></defs>
+          <rect width="360" height="400" fill="url(#sp1)"/>
+          <circle cx="180" cy="145" r="95" fill="#A06DFF" opacity="0.2"/>
+          <circle cx="180" cy="140" r="56" fill="#E8D8FF"/>
+          <path d="M88 380 C95 268, 128 228, 180 228 C232 228, 265 268, 272 380 Z" fill="#1E0836"/>
+          <path d="M150 228 L180 295 L210 228 Z" fill="#C93E5B"/>
+        </svg>`;
+      }
+      if (scene === 'team') {
+        return `<svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+          <rect width="360" height="360" fill="#ECE7F3"/>
+          <rect x="0" y="250" width="360" height="110" fill="#D5CBE4"/>
+          <circle cx="105" cy="130" r="34" fill="#6F44B0"/><path d="M55 290 C60 205, 85 180, 105 180 C125 180, 150 205, 155 290 Z" fill="#2B044D"/>
+          <circle cx="180" cy="116" r="38" fill="#4F2D7F"/><path d="M122 300 C128 205, 154 174, 180 174 C206 174, 232 205, 238 300 Z" fill="#3D5A99"/>
+          <circle cx="258" cy="132" r="32" fill="#A06DFF"/><path d="M210 290 C215 208, 238 184, 258 184 C278 184, 300 208, 305 290 Z" fill="#A62D4D"/>
+          <rect x="166" y="205" width="28" height="75" rx="6" fill="#F4C430"/>
+        </svg>`;
+      }
+      if (scene === 'building') {
+        return `<svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+          <defs><linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5B3A82"/><stop offset="55%" stop-color="#C96F6E"/><stop offset="100%" stop-color="#F2B386"/></linearGradient></defs>
+          <rect width="600" height="320" fill="url(#skyB)"/>
+          <polygon points="155,320 185,48 415,48 445,320" fill="#24304B"/>
+          <rect x="195" y="64" width="210" height="175" fill="#7D98B6" opacity="0.55"/>
+          <g stroke="#1E283D" stroke-width="3">
+            <line x1="247" y1="64" x2="247" y2="239"/><line x1="300" y1="64" x2="300" y2="239"/><line x1="353" y1="64" x2="353" y2="239"/>
+            <line x1="195" y1="122" x2="405" y2="122"/><line x1="195" y1="180" x2="405" y2="180"/>
+          </g>
+          <rect x="120" y="242" width="360" height="78" fill="#1C1A27"/>
+          <rect x="190" y="50" width="95" height="16" rx="3" fill="#4F2D7F"/>
+          <text x="198" y="62" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="700">Grant Thornton</text>
+        </svg>`;
+      }
+      if (scene === 'sports') {
+        return `<svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+          <defs><linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3C1666"/><stop offset="55%" stop-color="#4B7B3A"/><stop offset="100%" stop-color="#2E5424"/></linearGradient></defs>
+          <rect width="360" height="360" fill="url(#turf)"/>
+          <line x1="0" y1="295" x2="360" y2="295" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+          <circle cx="195" cy="110" r="30" fill="#E6D2FF"/>
+          <rect x="155" y="146" width="80" height="92" rx="18" fill="#7D4AC7"/>
+          <text x="169" y="198" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="13" font-weight="800">GT</text>
+          <circle cx="220" cy="306" r="24" fill="#FFFFFF" stroke="#222" stroke-width="2"/>
+        </svg>`;
+      }
+      if (scene === 'graduates') {
+        return `<svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+          <rect width="360" height="360" fill="#EFEAFA"/>
+          <circle cx="95" cy="72" r="28" fill="#A06DFF" opacity="0.55"/>
+          <circle cx="145" cy="54" r="34" fill="#FFFFFF" stroke="#D5CBE4" stroke-width="2"/>
+          <circle cx="210" cy="68" r="32" fill="#4F2D7F" opacity="0.7"/>
+          <circle cx="265" cy="86" r="24" fill="#FFFFFF" stroke="#D5CBE4" stroke-width="2"/>
+          <g fill="#2B044D">
+            <circle cx="100" cy="182" r="24"/><rect x="70" y="212" width="60" height="120" rx="14"/>
+            <circle cx="180" cy="172" r="26"/><rect x="148" y="204" width="64" height="130" rx="14" fill="#4F2D7F"/>
+            <circle cx="260" cy="186" r="24"/><rect x="230" y="216" width="60" height="120" rx="14"/>
+          </g>
+          <rect x="162" y="238" width="36" height="44" rx="3" fill="#FFFFFF"/>
+        </svg>`;
+      }
+      // meeting
+      return `<svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;">
+        <rect width="360" height="360" fill="#2B044D"/>
+        <circle cx="260" cy="80" r="120" fill="#4F2D7F"/>
+        <rect x="46" y="130" width="268" height="140" rx="16" fill="#FFFFFF" opacity="0.1" stroke="rgba(255,255,255,0.22)"/>
+        <rect x="76" y="168" width="84" height="10" rx="5" fill="#A06DFF"/>
+        <rect x="76" y="192" width="150" height="8" rx="4" fill="#FFFFFF" opacity="0.5"/>
+        <rect x="76" y="214" width="120" height="8" rx="4" fill="#FFFFFF" opacity="0.3"/>
+        <rect x="220" y="205" width="64" height="36" rx="8" fill="#78BE20"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 4. CONFIGURATION: 5 RATIOS & 10 AUTHENTIC REAL-WORLD TEMPLATES
+    // =========================================================================
+    const RATIOS = [
+      { id: '1:1', name: '1:1 Square', short: '1:1', css: '1 / 1', dims: '1080 × 1080 px', file: 'gt-templates-1x1.html', grid: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', maxModal: '540px' },
+      { id: '3:4', name: '3:4 Portrait', short: '3:4', css: '3 / 4', dims: '1080 × 1440 px', file: 'gt-templates-3x4.html', grid: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', maxModal: '430px' },
+      { id: '4:3', name: '4:3 Landscape', short: '4:3', css: '4 / 3', dims: '1200 × 900 px', file: 'gt-templates-4x3.html', grid: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', maxModal: '620px' },
+      { id: '16:9', name: '16:9 Widescreen', short: '16:9', css: '16 / 9', dims: '1920 × 1080 px', file: 'gt-templates-16x9.html', grid: 'grid-cols-1 md:grid-cols-2', maxModal: '720px' },
+      { id: '9:16', name: '9:16 Story / Reel', short: '9:16', css: '9 / 16', dims: '1080 × 1920 px', file: 'gt-templates-9x16.html', grid: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5', maxModal: '330px' },
+    ];
+
+    const THEMES = [
+      { id: 'theme-purple', label: 'Purple', bg: '#4F2D7F', dark: true },
+      { id: 'theme-deep', label: 'Deep', bg: '#2B044D', dark: true },
+      { id: 'theme-white', label: 'Light', bg: '#FFFFFF', dark: false },
+      { id: 'theme-offwhite', label: 'Soft', bg: '#F5F3F2', dark: false },
+    ];
+
+    const ACCENTS = [
+      { id: '#A06DFF', label: 'Violet' },
+      { id: '#78BE20', label: 'GT Lime' },
+      { id: '#E85A3F', label: 'Coral' },
+      { id: '#F4C430', label: 'Gold' },
+    ];
+
+    const BASE_TEMPLATES = [
+      {
+        id: 'anniversary',
+        name: 'Work Anniversary / Celebration',
+        theme: 'theme-white',
+        accent: '#78BE20',
+        backdrop: 'diamond-light',
+        logoVariant: 'color',
+        scene: 'portrait',
+        maskShape: 'mask-arch',
+        fields: {
+          kicker: 'CELEBRATION',
+          headline: 'Racheal Nantumbwe',
+          subheadline: '7 Years at Grant Thornton!',
+          body: 'Perfect! A perfect seven years at Grant Thornton. What a special reward you are to the firm. Thanks Racheal for your work, your value, and blessing!',
+          footer: 'www.gtuganda.co.ug'
+        }
+      },
+      {
+        id: 'quote',
+        name: 'Executive Quote / Thought Leadership',
+        theme: 'theme-purple',
+        accent: '#78BE20',
+        backdrop: 'watermark-ring',
+        logoVariant: 'white',
+        scene: 'team',
+        maskShape: 'mask-blob',
+        fields: {
+          headline: 'Gratitude is the secret ingredient that makes a business thrive.',
+          body: 'When you appreciate your customers, employees, and partners, they will go the extra mile for you.',
+          author: 'Grant Thornton Leadership',
+          footer: 'Tax | Audit | Advisory',
+          cta: 'www.gtuganda.co.ug'
+        }
+      },
+      {
+        id: 'relocation',
+        name: 'Office Relocation / Major Announcement',
+        theme: 'theme-purple',
+        accent: '#A06DFF',
+        backdrop: 'watermark-ring',
+        logoVariant: 'white',
+        scene: 'building',
+        maskShape: 'mask-soft',
+        fields: {
+          headline: 'WE MOVED. COME VISIT!',
+          body: 'In our continuous efforts to serve our clients, the community and the country at large ever with increasing excellence and innovation, we are pleased to announce our new permanent home.',
+          meta: 'Located on Lugogo Bypass, opposite Tata Uganda, Lugogo One is our new office location.',
+          address: '3rd Floor, Lugogo One, Plot 23, Lugogo Bypass • Kampala',
+          footer: 'Audit | Tax | Advisory | Business Process Solutions'
+        }
+      },
+      {
+        id: 'sports',
+        name: 'Corporate Event / Sports Gala',
+        theme: 'theme-deep',
+        accent: '#F4C430',
+        backdrop: 'shiny-arc',
+        logoVariant: 'white',
+        scene: 'sports',
+        maskShape: 'mask-angle',
+        fields: {
+          kicker: 'GAMES FOR THE DAY',
+          headline: 'CORPORATE SPORTS GALA',
+          bullets: 'Football • Netball • Tug of War • 100m Relay',
+          meta: 'FRI 25 APR 2025 • 9:00 AM–6:00 PM',
+          address: 'Panamera Artificial Turf',
+          footer: '3rd Floor, Lugogo One • @GtUganda'
+        }
+      },
+      {
+        id: 'academy',
+        name: 'Academy / Call for Entries',
+        theme: 'theme-white',
+        accent: '#E85A3F',
+        backdrop: 'solid',
+        logoVariant: 'color',
+        scene: 'graduates',
+        maskShape: 'mask-angle',
+        fields: {
+          kicker: 'WHO IS ELIGIBLE?',
+          headline: 'CALL FOR ENTRIES',
+          subheadline: 'The August intake is open to fresh graduates below 25 years of age.',
+          bullets: 'Bachelor’s in Commerce, Economics, Accounting, Finance or Business • First Class or 2nd Upper • CPA/ACCA Level 2',
+          meta: 'OPENS: 4 AUG 2025 | CLOSES: 24 AUG 2025',
+          cta: 'https://bit.ly/AcademyAug25Intake'
+        }
+      },
+      {
+        id: 'service',
+        name: 'Service Spotlight / Advisory Promo',
+        theme: 'theme-purple',
+        accent: '#A06DFF',
+        backdrop: 'minimal-curve',
+        logoVariant: 'white',
+        scene: 'meeting',
+        maskShape: 'mask-soft',
+        fields: {
+          kicker: 'TAX • AUDIT • ADVISORY',
+          headline: 'Built to unlock confident growth.',
+          bullets: '01 Strategic Tax Planning • 02 Risk & Assurance • 03 Digital Transformation Advisory',
+          body: 'Tailored insight and hands-on execution for dynamic Ugandan and East African enterprises.',
+          cta: 'Book a Consultation',
+          footer: 'www.gtuganda.co.ug'
+        }
+      },
+      {
+        id: 'hiring',
+        name: 'Hiring / Job Opportunity',
+        theme: 'theme-offwhite',
+        accent: '#4F2D7F',
+        backdrop: 'diamond-light',
+        logoVariant: 'color',
+        scene: 'portrait',
+        maskShape: 'mask-soft',
+        fields: {
+          kicker: "WE'RE HIRING",
+          headline: 'Senior Tax Strategy Manager',
+          subheadline: 'Department: Tax & Regulatory Services',
+          bullets: 'CPA/ACCA qualified • 5+ years advisory experience • Strong client leadership skills',
+          meta: 'Kampala (Hybrid) • Deadline: 30 Nov 2026',
+          cta: 'careers.gtuganda.co.ug'
+        }
+      },
+      {
+        id: 'testimonial',
+        name: 'Client Testimonial / Case Study',
+        theme: 'theme-deep',
+        accent: '#78BE20',
+        backdrop: 'watermark-ring',
+        logoVariant: 'white',
+        scene: 'meeting',
+        maskShape: 'mask-soft',
+        fields: {
+          kicker: 'CLIENT IMPACT',
+          stat: '34%',
+          subheadline: 'Tax Efficiency Gain',
+          body: '“Grant Thornton Uganda restructured our regional compliance workflow and gave our board clear financial visibility in under six months.”',
+          author: 'Chief Financial Officer, Regional Manufacturing Group',
+          footer: 'www.gtuganda.co.ug'
+        }
+      },
+      {
+        id: 'webinar',
+        name: 'Webinar / Thought Leadership Panel',
+        theme: 'theme-white',
+        accent: '#4F2D7F',
+        backdrop: 'minimal-curve',
+        logoVariant: 'color',
+        scene: 'portrait',
+        maskShape: 'mask-arch',
+        fields: {
+          kicker: 'LIVE WEBINAR PANEL',
+          headline: 'Navigating 2027 East African Tax Shifts',
+          meta: 'Thu, 12 Nov • 1:00 PM EAT • Zoom Live',
+          body: 'Join our senior partners as they unpack transfer pricing updates, digital filing mandates, and compliance strategy.',
+          cta: 'Register Free Today',
+          footer: 'www.gtuganda.co.ug/events'
+        }
+      },
+      {
+        id: 'manifesto',
+        name: "Brand Manifesto / You're Different",
+        theme: 'theme-purple',
+        accent: '#A06DFF',
+        backdrop: 'shiny-arc',
+        logoVariant: 'white',
+        scene: 'meeting',
+        maskShape: 'mask-soft',
+        fields: {
+          kicker: 'BRAND PROMISE',
+          headline: "You're different. So are we.",
+          subheadline: 'Bold advice. Personal relationships. Real impact.',
+          body: 'Across Uganda and 140+ markets globally, we help ambitious organizations move beyond status quo.',
+          cta: 'Discover Grant Thornton',
+          footer: 'Audit | Tax | Advisory | Business Process Solutions'
+        }
+      }
+    ];
+
+    const FIELD_MAP = {
+      kicker: 'Kicker / Badge',
+      headline: 'Headline',
+      subheadline: 'Subheadline / Highlight',
+      stat: 'Featured Metric',
+      body: 'Body Copy / Quote',
+      bullets: 'Highlights / Bullets (use • to separate)',
+      meta: 'Date / Time / Status',
+      address: 'Venue / Address',
+      author: 'Attribution / Author',
+      cta: 'CTA / Apply Link',
+      footer: 'Footer Tagline / URL'
+    };
+
+    // =========================================================================
+    // 5. STATE
+    // =========================================================================
+    let activeRatio = '1:1';
+    let editor = null; // { ratioId, tplId }
+    const store = {};
+
+    RATIOS.forEach(r => {
+      store[r.id] = {};
+      BASE_TEMPLATES.forEach(t => {
+        store[r.id][t.id] = {
+          theme: t.theme,
+          accent: t.accent,
+          backdrop: t.backdrop,
+          logoVariant: t.logoVariant,
+          scene: t.scene,
+          maskShape: t.maskShape,
+          customPhoto: null,
+          fields: { ...t.fields }
+        };
+      });
+    });
+
+    const isDark = (themeId) => themeId === 'theme-purple' || themeId === 'theme-deep';
+    const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // =========================================================================
+    // 6. TEMPLATE RENDER ENGINE (ADAPTS PERFECTLY TO ALL 5 RATIOS)
+    // =========================================================================
+    function renderPost(ratioId, tplId) {
+      const ratio = RATIOS.find(r => r.id === ratioId);
+      const d = store[ratioId][tplId];
+      const f = d.fields;
+      const dark = isDark(d.theme);
+      const accent = d.accent;
+      const muted = dark ? 'rgba(255,255,255,0.82)' : '#463A59';
+      const lineCol = dark ? 'rgba(255,255,255,0.16)' : 'rgba(79,45,127,0.14)';
+      const isWide = ratioId === '16:9';
+      const isTall = ratioId === '9:16';
+      const isSquare = ratioId === '1:1' || ratioId === '4:3';
+
+      const pad = isTall ? '10% 7.5%' : isWide ? '5% 5.5%' : '6.5%';
+      const backdropHTML = getBackdropHTML(d.backdrop, d.theme);
+      const sceneHTML = getSceneSVG(d.scene, d.customPhoto);
+      const logoHTML = gtLogoSVG(d.logoVariant, isTall ? 18 : 20, tplId === 'anniversary' || tplId === 'quote');
+
+      // Template 1: Work Anniversary (vertical pill + curved right photo arch + tribute copy)
+      if (tplId === 'anniversary') {
+        return `
+        <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css};">
+          ${backdropHTML}
+          <div style="position:relative; z-index:2; display:flex; flex-direction:${isTall ? 'column' : 'row'}; width:100%; height:100%;">
+            <div style="flex:${isTall ? '1.1' : '1.12'}; padding:${pad}; display:flex; flex-direction:column; justify-content:space-between; position:relative;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${logoHTML}
+                <span style="background:${accent}; color:#fff; font-size:clamp(7px,2cqw,10px); font-weight:800; letter-spacing:0.1em; padding:4px 9px; border-radius:999px;">${esc(f.kicker)}</span>
+              </div>
+              <div style="margin:auto 0; display:flex; flex-direction:column; gap:1.8cqw;">
+                <h3 style="margin:0; font-size:clamp(15px,${isWide ? '4.2cqw' : '6cqw'},30px); font-weight:800; line-height:1.08; color:${dark ? '#fff' : '#4F2D7F'};">${esc(f.headline)}</h3>
+                <div style="font-size:clamp(11px,${isWide ? '2.8cqw' : '4cqw'},18px); font-weight:700; color:${accent === '#78BE20' && !dark ? '#D9383A' : accent};">${esc(f.subheadline)}</div>
+                <div style="width:42px; height:2px; background:${dark ? '#fff' : '#4F2D7F'};"></div>
+                <p style="margin:0; font-size:clamp(8.5px,${isWide ? '1.9cqw' : '2.7cqw'},12.5px); line-height:1.45; color:${muted};">${esc(f.body)}</p>
+              </div>
+              <div style="font-size:clamp(8px,2.2cqw,11px); font-weight:600; color:${dark ? '#fff' : '#4F2D7F'};">${esc(f.footer)}</div>
+            </div>
+            <div class="${d.maskShape}" style="flex:${isTall ? '0.9' : '0.95'}; border-left:8px solid ${accent}; overflow:hidden; position:relative; min-height:120px;">
+              ${sceneHTML}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Template 2: Executive Quote (left quotes + bold highlight + organic right photo)
+      if (tplId === 'quote') {
+        return `
+        <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css};">
+          ${backdropHTML}
+          <div style="position:relative; z-index:2; display:flex; flex-direction:column; width:100%; height:100%; padding:${pad}; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex:1; min-height:0; flex-direction:${isTall ? 'column' : 'row'};">
+              <div style="flex:1.1; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                <div>${logoHTML}</div>
+                <div style="margin:auto 0; padding:6px 0;">
+                  <div style="font-size:clamp(26px,9cqw,48px); line-height:0.6; font-weight:900; color:${accent};">“</div>
+                  <h3 style="margin:4px 0 8px 0; font-size:clamp(12px,${isWide ? '2.9cqw' : '4.1cqw'},21px); font-weight:800; line-height:1.25;">${esc(f.headline)}</h3>
+                  <p style="margin:0; font-size:clamp(8.5px,${isWide ? '1.9cqw' : '2.7cqw'},13px); line-height:1.45; color:${muted};">${esc(f.body)}</p>
+                  <div style="margin-top:8px; font-size:clamp(8px,2.1cqw,11px); font-weight:700; color:${accent};">— ${esc(f.author)}</div>
+                </div>
+              </div>
+              <div class="${d.maskShape}" style="flex:${isTall ? 'none' : '0.9'}; ${isTall ? 'width:100%; height:36%;' : 'height:88%;'} align-self:center; overflow:hidden; border:3px solid rgba(255,255,255,0.2);">
+                ${sceneHTML}
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid ${lineCol}; padding-top:8px; margin-top:8px; font-size:clamp(7.5px,2cqw,10.5px); font-weight:600; color:${muted};">
+              <span>${esc(f.footer)}</span>
+              <span style="color:${accent};">${esc(f.cta)}</span>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Template 3: Office Relocation (top building photo + bottom deep purple panel)
+      if (tplId === 'relocation') {
+        return `
+        <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css};">
+          <div style="height:${isWide ? '44%' : '42%'}; width:100%; overflow:hidden; position:relative;">${sceneHTML}</div>
+          <div style="flex:1; padding:${isWide ? '3.5% 5.5%' : '5.5% 6.5%'}; position:relative; display:flex; flex-direction:column; justify-content:space-between;">
+            ${backdropHTML}
+            <div style="position:relative; z-index:2; display:flex; flex-direction:column; gap:1.8cqw; height:100%; justify-content:space-between;">
+              <div>${logoHTML}</div>
+              <div>
+                <h3 style="margin:0 0 6px 0; font-size:clamp(14px,${isWide ? '3.6cqw' : '5cqw'},26px); font-weight:900; letter-spacing:-0.02em;">${esc(f.headline)}</h3>
+                <p style="margin:0 0 6px 0; font-size:clamp(8px,${isWide ? '1.8cqw' : '2.5cqw'},12px); line-height:1.42; color:${muted};">${esc(f.body)}</p>
+                <p style="margin:0; font-size:clamp(8px,${isWide ? '1.8cqw' : '2.4cqw'},11.5px); font-weight:700; color:${accent};">${esc(f.meta)}</p>
+              </div>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-top:1px solid ${lineCol}; padding-top:6px; font-size:clamp(7px,1.8cqw,9.5px); color:${muted};">
+                <span>${esc(f.footer)}</span>
+                <span style="font-weight:700;">${esc(f.address)}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Template 4: Corporate Sports Gala (gold headline + bullets + white bottom social strip)
+      if (tplId === 'sports') {
+        const items = (f.bullets || '').split('•').map(s => s.trim()).filter(Boolean);
+        return `
+        <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css};">
+          ${backdropHTML}
+          <div style="position:relative; z-index:2; display:flex; flex-direction:column; width:100%; height:100%;">
+            <div style="flex:1; display:flex; flex-direction:${isTall ? 'column' : 'row'}; padding:${pad}; padding-bottom:10px; gap:12px; min-height:0;">
+              <div style="flex:1.2; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>${logoHTML}</div>
+                <div style="margin:auto 0;">
+                  <h3 style="margin:0; font-size:clamp(16px,${isWide ? '4.4cqw' : '6.4cqw'},34px); font-weight:900; line-height:0.98; color:${accent}; text-transform:uppercase;">${esc(f.headline)}</h3>
+                  <div style="display:inline-block; background:#FFFFFF; color:#2B044D; font-size:clamp(7.5px,1.9cqw,10px); font-weight:800; padding:3px 8px; border-radius:4px; margin:8px 0 5px 0;">${esc(f.kicker)}</div>
+                  <div style="font-size:clamp(8px,2.1cqw,11px); font-weight:600; color:#fff; line-height:1.4;">${items.map(i => `• ${esc(i)}`).join(isWide ? ' &nbsp; ' : '<br/>')}</div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <span style="background:${accent}; color:#2B044D; font-size:clamp(7.5px,1.9cqw,10px); font-weight:900; padding:4px 8px; border-radius:6px;">${esc(f.meta)}</span>
+                  <span style="font-size:clamp(7.5px,1.9cqw,10px); color:#fff; font-weight:600;">📍 ${esc(f.address)}</span>
+                </div>
+              </div>
+              <div class="${d.maskShape}" style="flex:${isTall ? '0.65' : '0.85'}; overflow:hidden; border:2px solid ${accent};">
+                ${sceneHTML}
+              </div>
+            </div>
+            <div style="background:#FFFFFF; color:#2B044D; padding:7px 14px; font-size:clamp(7px,1.9cqw,10px); font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+              <span>📍 ${esc(f.footer)}</span>
+              <span style="color:#4F2D7F;">in Grant Thornton Uganda</span>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Template 5: Academy Call for Entries (coral CTA strip + eligibility checklist)
+      if (tplId === 'academy') {
+        const items = (f.bullets || '').split('•').map(s => s.trim()).filter(Boolean);
+        return `
+        <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css};">
+          ${backdropHTML}
+          <div style="position:relative; z-index:2; display:flex; flex-direction:column; width:100%; height:100%;">
+            <div style="flex:1; display:flex; flex-direction:${isTall ? 'column' : 'row'}; padding:${pad}; padding-bottom:8px; gap:10px; min-height:0;">
+              <div style="flex:1.25; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>${logoHTML}</div>
+                <div style="margin:auto 0;">
+                  <h3 style="margin:0; font-size:clamp(16px,${isWide ? '4.4cqw' : '6.2cqw'},32px); font-weight:900; line-height:0.98; color:${accent};">${esc(f.headline)}</h3>
+                  <p style="margin:5px 0 6px 0; font-size:clamp(8.5px,2.2cqw,12px); font-weight:700; color:${dark ? '#fff' : '#2B044D'}; line-height:1.3;">${esc(f.subheadline)}</p>
+                  <span style="display:inline-block; background:#4F2D7F; color:#fff; font-size:clamp(7px,1.8cqw,9.5px); font-weight:800; padding:3px 7px; border-radius:4px; margin-bottom:4px;">${esc(f.kicker)}</span>
+                  <div style="font-size:clamp(7.5px,1.9cqw,10.5px); line-height:1.38; color:${muted};">${items.map(i => `✓ ${esc(i)}`).join('<br/>')}</div>
+                </div>
+              </div>
+              <div class="${d.maskShape}" style="flex:${isTall ? '0.6' : '0.8'}; overflow:hidden; border-left:5px solid #4F2D7F;">
+                ${sceneHTML}
+              </div>
+            </div>
+            <div style="background:${accent}; color:#FFFFFF; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:clamp(7px,1.8cqw,9.5px); font-weight:700;">
+              <span>Apply: ${esc(f.cta)}</span>
+              <span>${esc(f.meta)}</span>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Template 6, 7, 8, 9, 10 (Structured Versatile Business Layouts)
+      const items = f.bullets ? f.bullets.split('•').map(s => s.trim()).filter(Boolean) : [];
+      return `
+      <div class="gt-post ${d.theme}" style="aspect-ratio:${ratio.css}; padding:${pad};">
+        ${backdropHTML}
+        <div class="gt-inner-layer">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            ${logoHTML}
+            ${f.kicker ? `<span style="font-size:clamp(7px,1.9cqw,10px); font-weight:800; letter-spacing:0.08em; padding:4px 9px; border-radius:999px; background:${accent}; color:${accent === '#F4C430' ? '#2B044D' : '#FFFFFF'}; white-space:nowrap;">${esc(f.kicker)}</span>` : ''}
+          </div>
+          <div style="margin:auto 0; display:flex; flex-direction:${isWide && (tplId === 'webinar' || tplId === 'hiring') ? 'row' : 'column'}; ${isWide ? 'align-items:center; gap:18px;' : 'gap:2.2cqw;'}">
+            <div style="flex:1.2; display:flex; flex-direction:column; gap:1.8cqw;">
+              ${f.stat ? `<div style="font-size:clamp(34px,13cqw,68px); font-weight:900; line-height:0.9; color:${accent};">${esc(f.stat)}</div>` : ''}
+              ${f.headline ? `<h3 style="margin:0; font-size:clamp(15px,${isWide ? '3.9cqw' : '5.5cqw'},30px); font-weight:800; line-height:1.1; letter-spacing:-0.025em;">${esc(f.headline)}</h3>` : ''}
+              ${f.subheadline ? `<div style="font-size:clamp(10px,2.7cqw,14px); font-weight:700; color:${accent};">${esc(f.subheadline)}</div>` : ''}
+              ${f.body ? `<p style="margin:0; font-size:clamp(8.5px,${isWide ? '2cqw' : '2.8cqw'},13.5px); line-height:1.45; color:${muted};">${esc(f.body)}</p>` : ''}
+              ${items.length ? `<div style="display:flex; flex-direction:column; gap:4px; font-size:clamp(8px,2.1cqw,11.5px); font-weight:600; color:${dark ? '#fff' : '#2B044D'};">${items.map(i => `<span>▪ ${esc(i)}</span>`).join('')}</div>` : ''}
+              ${f.meta ? `<div style="font-size:clamp(8px,2.1cqw,11px); font-weight:700; color:${accent};">${esc(f.meta)}</div>` : ''}
+              ${f.author ? `<div style="font-size:clamp(8px,2.1cqw,11px); font-weight:700; color:${accent};">— ${esc(f.author)}</div>` : ''}
+              ${f.cta ? `<div style="padding-top:4px;"><span style="display:inline-block; background:${dark ? '#FFFFFF' : '#4F2D7F'}; color:${dark ? '#2B044D' : '#FFFFFF'}; font-size:clamp(8.5px,2.2cqw,12px); font-weight:700; padding:0.6em 1.25em; border-radius:999px;">${esc(f.cta)} →</span></div>` : ''}
+            </div>
+            ${isWide && (tplId === 'webinar' || tplId === 'hiring') ? `<div class="${d.maskShape}" style="flex:0.7; height:160px; overflow:hidden; border:3px solid ${accent};">${sceneHTML}</div>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; border-top:1px solid ${lineCol}; padding-top:7px; margin-top:8px; font-size:clamp(7px,1.9cqw,10px); font-weight:600; color:${muted};">
+            <span>${esc(f.footer || "You're different. So are we.")}</span>
+            <span style="color:${accent};">gtuganda.co.ug</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 7. STUDIO UI RENDERING & RATIO SWITCHING
+    // =========================================================================
+    function renderTopBar() {
+      document.getElementById('top-brand-logo').innerHTML = gtLogoSVG('color', 26);
+      document.getElementById('ratio-tabs').innerHTML = RATIOS.map(r => `
+        <button onclick="switchRatio('${r.id}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+          r.id === activeRatio ? 'bg-[#4F2D7F] text-white shadow-sm' : 'text-[#2B044D] hover:bg-[#4F2D7F]/10'
+        }">${r.name}</button>`).join('');
+    }
+
+    function renderGallery() {
+      const r = RATIOS.find(x => x.id === activeRatio);
+      document.getElementById('suite-title').textContent = `${r.name} Suite`;
+      document.getElementById('suite-meta').textContent = `${r.dims} • 10 Real-World Templates`;
+      document.getElementById('btn-export-ratio-text').textContent = `Export ${r.short} Ratio (.html)`;
+
+      const el = document.getElementById('studio-gallery');
+      el.className = `grid gap-6 sm:gap-7 ${r.grid}`;
+      el.innerHTML = BASE_TEMPLATES.map((t, i) => `
+        <article class="tpl-card bg-white rounded-2xl p-3 border border-[#4F2D7F]/10 shadow-sm cursor-pointer group flex flex-col" onclick="openEditor('${activeRatio}', '${t.id}')">
+          <div class="relative rounded-xl overflow-hidden">
+            ${renderPost(activeRatio, t.id)}
+            <div class="absolute inset-0 bg-[#2B044D]/0 group-hover:bg-[#2B044D]/25 transition flex items-center justify-center pointer-events-none">
+              <span class="opacity-0 group-hover:opacity-100 transition bg-white text-[#2B044D] text-xs font-bold px-4 py-2 rounded-full shadow-lg">Customize Template</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 px-1">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#4F2D7F]">#${String(i + 1).padStart(2, '0')}</span>
+              <h3 class="text-xs sm:text-sm font-bold text-[#2B044D]">${t.name}</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-gray-400 group-hover:text-[#4F2D7F] transition">Edit →</span>
+          </div>
+        </article>`).join('');
+    }
+
+    function switchRatio(ratioId) {
+      activeRatio = ratioId;
+      renderTopBar();
+      renderGallery();
+    }
+
+    // =========================================================================
+    // 8. LIVE CUSTOMIZER MODAL
+    // =========================================================================
+    function openEditor(ratioId, tplId) {
+      editor = { ratioId, tplId };
+      const r = RATIOS.find(x => x.id === ratioId);
+      const t = BASE_TEMPLATES.find(x => x.id === tplId);
+      const d = store[ratioId][tplId];
+
+      document.getElementById('modal-ratio-badge').textContent = r.short;
+      document.getElementById('modal-tpl-name').textContent = t.name;
+      document.getElementById('backdrop-select').value = d.backdrop;
+      document.getElementById('logo-select').value = d.logoVariant;
+      document.getElementById('scene-select').value = d.scene;
+      document.getElementById('mask-select').value = d.maskShape;
+      document.getElementById('photo-upload-input').value = '';
+
+      renderThemeButtons();
+      renderAccentButtons();
+      renderContentFields();
+      renderModalPreview();
+
+      const m = document.getElementById('editor-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditor() {
+      const m = document.getElementById('editor-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.style.overflow = '';
+      editor = null;
+      renderGallery();
+    }
+
+    function renderThemeButtons() {
+      const d = store[editor.ratioId][editor.tplId];
+      document.getElementById('theme-buttons').innerHTML = THEMES.map(th => `
+        <button onclick="setOpt('theme','${th.id}')" class="flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-full h-8 rounded-lg border-2 ${d.theme === th.id ? 'border-[#A06DFF] scale-105 shadow' : 'border-gray-200'}" style="background:${th.bg};"></span>
+          <span class="text-[10px] font-semibold ${d.theme === th.id ? 'text-[#4F2D7F]' : 'text-gray-500'}">${th.label}</span>
+        </button>`).join('');
+    }
+
+    function renderAccentButtons() {
+      const d = store[editor.ratioId][editor.tplId];
+      document.getElementById('accent-buttons').innerHTML = ACCENTS.map(ac => `
+        <button onclick="setOpt('accent','${ac.id}')" class="flex flex-col items-center gap-1 cursor-pointer">
+          <span class="w-full h-8 rounded-lg border-2 ${d.accent === ac.id ? 'border-[#2B044D] scale-105 shadow' : 'border-gray-200'}" style="background:${ac.id};"></span>
+          <span class="text-[10px] font-semibold ${d.accent === ac.id ? 'text-[#2B044D]' : 'text-gray-500'}">${ac.label}</span>
+        </button>`).join('');
+    }
+
+    function renderContentFields() {
+      const d = store[editor.ratioId][editor.tplId];
+      document.getElementById('content-fields-list').innerHTML = Object.keys(d.fields).map(k => {
+        const long = k === 'body' || k === 'bullets';
+        return `
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">${FIELD_MAP[k] || k}</label>
+            ${long
+              ? `<textarea rows="2" oninput="setField('${k}',this.value)" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs text-[#2B044D] focus:outline-none focus:border-[#4F2D7F]">${esc(d.fields[k])}</textarea>`
+              : `<input type="text" value="${esc(d.fields[k])}" oninput="setField('${k}',this.value)" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs text-[#2B044D] focus:outline-none focus:border-[#4F2D7F]" />`
+            }
+          </div>`;
+      }).join('');
+    }
+
+    function renderModalPreview() {
+      const r = RATIOS.find(x => x.id === editor.ratioId);
+      document.getElementById('modal-canvas-host').innerHTML = `
+        <div style="width:100%; max-width:${r.maxModal}; box-shadow:0 24px 55px -16px rgba(43,4,77,0.35); border-radius:12px;">
+          ${renderPost(editor.ratioId, editor.tplId)}
+        </div>`;
+    }
+
+    function setOpt(key, val) {
+      if (!editor) return;
+      const d = store[editor.ratioId][editor.tplId];
+      d[key] = val;
+      if (key === 'theme') {
+        d.logoVariant = isDark(val) ? 'white' : 'color';
+        document.getElementById('logo-select').value = d.logoVariant;
+        renderThemeButtons();
+      }
+      if (key === 'accent') renderAccentButtons();
+      renderModalPreview();
+    }
+
+    function setScene(val) {
+      if (!editor) return;
+      store[editor.ratioId][editor.tplId].scene = val;
+      store[editor.ratioId][editor.tplId].customPhoto = null;
+      renderModalPreview();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !editor) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        store[editor.ratioId][editor.tplId].customPhoto = reader.result;
+        renderModalPreview();
+        toast('Custom photo applied!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomPhoto() {
+      if (!editor) return;
+      store[editor.ratioId][editor.tplId].customPhoto = null;
+      document.getElementById('photo-upload-input').value = '';
+      renderModalPreview();
+    }
+
+    function setField(key, val) {
+      if (!editor) return;
+      store[editor.ratioId][editor.tplId].fields[key] = val;
+      renderModalPreview();
+    }
+
+    function resetActiveTemplate() {
+      if (!editor) return;
+      const base = BASE_TEMPLATES.find(t => t.id === editor.tplId);
+      store[editor.ratioId][editor.tplId] = {
+        theme: base.theme, accent: base.accent, backdrop: base.backdrop,
+        logoVariant: base.logoVariant, scene: base.scene, maskShape: base.maskShape,
+        customPhoto: null, fields: { ...base.fields }
+      };
+      openEditor(editor.ratioId, editor.tplId);
+      toast('Template reset to defaults.');
+    }
+
+    // =========================================================================
+    // 9. STANDALONE HTML EXPORTER
+    // =========================================================================
+    const EXPORT_CSS = `
+      *{box-sizing:border-box}
+      body{font-family:'Inter',sans-serif;background:#F5F3F2;color:#2B044D;margin:0;padding:28px}
+      .theme-purple{background:#4F2D7F;color:#fff}.theme-deep{background:#2B044D;color:#fff}
+      .theme-white{background:#fff;color:#2B044D}.theme-offwhite{background:#F5F3F2;color:#2B044D}
+      .gt-post{container-type:inline-size;position:relative;overflow:hidden;width:100%;display:flex;flex-direction:column;justify-content:space-between;border-radius:12px}
+      .gt-backdrop-layer{position:absolute;inset:0;pointer-events:none;z-index:0}
+      .gt-inner-layer{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+      .mask-arch{border-radius:999px 0 0 999px}.mask-blob{border-radius:42% 0 0 58% / 50% 0 0 50%}
+      .mask-angle{clip-path:polygon(18% 0,100% 0,100% 100%,0% 100%)}.mask-soft{border-radius:22px}
+      .grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));max-width:1440px;margin:0 auto}
+      .lbl{font-size:11px;font-weight:700;color:#4F2D7F;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+    `;
+
+    function buildRatioDoc(ratioId) {
+      const r = RATIOS.find(x => x.id === ratioId);
+      const cards = BASE_TEMPLATES.map((t, i) => `<div><div class="lbl">#${String(i+1).padStart(2,'0')} — ${t.name}</div>${renderPost(ratioId, t.id)}</div>`).join('\n');
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+      <title>Grant Thornton Uganda — ${r.name}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+      <style>${EXPORT_CSS}</style></head><body>
+      <header style="max-width:1440px;margin:0 auto 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>${gtLogoSVG('color', 28)}</div><div style="font-size:13px;font-weight:700;color:#4F2D7F;">${r.name} • ${r.dims} • 10 Templates</div>
+      </header><main class="grid">${cards}</main></body></html>`;
+    }
+
+    function buildSingleDoc(ratioId, tplId) {
+      const r = RATIOS.find(x => x.id === ratioId);
+      const t = BASE_TEMPLATES.find(x => x.id === tplId);
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+      <title>Grant Thornton Uganda — ${t.name} (${r.short})</title>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+      <style>${EXPORT_CSS}</style></head>
+      <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+      <div style="width:100%;max-width:${r.maxModal};box-shadow:0 20px 50px rgba(43,4,77,.2);border-radius:12px;">${renderPost(ratioId, tplId)}</div>
+      </body></html>`;
+    }
+
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportActiveRatio() {
+      const r = RATIOS.find(x => x.id === activeRatio);
+      downloadFile(r.file, buildRatioDoc(activeRatio));
+      toast(`Exported ${r.file} (10 templates)!`);
+    }
+
+    function exportAllFiveRatios() {
+      RATIOS.forEach((r, idx) => setTimeout(() => downloadFile(r.file, buildRatioDoc(r.id)), idx * 240));
+      toast('Exporting all 5 standalone ratio HTML files...');
+    }
+
+    function downloadSingleHTML() {
+      if (!editor) return;
+      downloadFile(`gt-${editor.tplId}-${editor.ratioId.replace(':','x')}.html`, buildSingleDoc(editor.ratioId, editor.tplId));
+      toast('Single template HTML downloaded!');
+    }
+
+    function copySingleHTML() {
+      if (!editor) return;
+      const ta = document.createElement('textarea');
+      ta.value = buildSingleDoc(editor.ratioId, editor.tplId);
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Template HTML copied to clipboard!');
+    }
+
+    function toast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'toast-in px-4 py-2 rounded-full bg-[#2B044D] text-white text-xs font-semibold shadow-xl border border-[#A06DFF]/40';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2500);
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && editor) closeEditor(); });
+
+    renderTopBar();
+    renderGallery();
+  </script>
+</body>
+</html>s 
