@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTU - Corporate Sports Gala</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f3f2; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  .post { width: 1080px; height: 1080px; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+  /* Background image placeholder + purple overlay gradient */
+  .bg { position: absolute; inset: 0; background: linear-gradient(135deg, #4F2D7F 0%, #2B144D 70%); }
+  .bg::after { content: ""; position: absolute; inset: 0; background-image: url('Grant_Thornton-Uganda/Primary Color Bg Images/shiny-primary-color-backdrop-banner-slim.png'); background-repeat: no-repeat; background-position: center; background-size: cover; opacity: 0.5; pointer-events: none; }
+  /* Top-left logo */
+  .logo { position: absolute; top: 50px; left: 60px; display: flex; align-items: center; gap: 10px; z-index: 6; color: #ffffff; }
+  .logo-dot { width: 34px; height: 34px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #4F2D7F; }
+  .logo-text { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+  /* Main header left */
+  .header { position: absolute; left: 60px; top: 210px; z-index: 6; color: #ffffff; }
+  .corporate { font-size: 58px; font-weight: 900; line-height: 1.02; }
+  .sports { font-size: 66px; font-weight: 900; color: #FFD600; line-height: 1.0; margin-top: -4px; letter-spacing: -1px; }
+  /* Games badge */
+  .games { position: absolute; left: 60px; top: 455px; background: #ffffff; color: #4F2D7F; font-size: 18px; font-weight: 900; padding: 8px 20px; border-radius: 6px; z-index: 6; display: inline-block; }
+  .games-list { position: absolute; left: 60px; top: 510px; color: #FFD600; font-size: 21px; font-weight: 900; z-index: 6; line-height: 1.9; }
+  .games-list .item { margin-bottom: 6px; padding-left: 24px; position: relative; }
+  .games-list .item::before { content: "•"; position: absolute; left: 0; color: #FFD600; font-weight: 900; }
+  /* Date box left */
+  .datebox { position: absolute; left: 60px; top: 650px; background: rgba(255,255,255,0.15); color: #ffffff; padding: 16px 22px; border-radius: 10px; z-index: 6; backdrop-filter: blur(6px); }
+  .datebox .day { font-size: 15px; font-weight: 800; opacity: 0.9; }
+  .datebox .num { font-size: 56px; font-weight: 900; color: #FFD600; line-height: 1; margin: 4px 0 6px 0; }
+  .datebox .mon { font-size: 17px; font-weight: 800; opacity: 0.95; }
+  .datebox .time { font-size: 16px; font-weight: 800; margin-top: 10px; opacity: 0.95; }
+  /* Location pin */
+  .loc { position: absolute; left: 60px; top: 790px; display: flex; align-items: center; gap: 10px; color: #ffffff; font-size: 18px; font-weight: 800; z-index: 6; }
+  .pin { width: 26px; height: 26px; background: #FFD600; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; color: #4F2D7F; font-weight: 900; font-size: 12px; }
+  /* Sports equipment box image placeholder bottom-center */
+  .gear-wrap { position: absolute; left: 250px; bottom: 120px; width: 360px; height: 300px; z-index: 6; }
+  .gear-placeholder { width: 100%; height: 100%; background: #d9d9d9; border-radius: 16px; border: 2px dashed #bbb; display: flex; align-items: center; justify-content: center; color: #777; font-size: 18px; font-weight: 600; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .gear-placeholder::after { content: "[ SPORTS GEAR IMAGE ]"; position: absolute; }
+  /* Person image right on field */
+  .person-wrap { position: absolute; right: 60px; top: 200px; width: 360px; height: 740px; z-index: 6; }
+  .person-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #4F2D7F 0%, #2B144D 100%); border-radius: 24px; border: 2px dashed #bbb; display: flex; align-items: center; justify-content: center; color: #999; font-size: 22px; font-weight: 700; box-shadow: 0 14px 40px rgba(0,0,0,0.4); position: relative; overflow: hidden; }
+  .person-placeholder::after { content: "[ PERSON IMAGE ]"; position: absolute; }
+  /* Bottom dark info bar */
+  .bottombar { position: absolute; left: 0; bottom: 0; width: 100%; height: 130px; background: rgba(27,10,45,0.85); color: #ffffff; padding: 18px 60px; z-index: 6; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(8px); }
+  .addr { font-size: 15px; font-weight: 700; line-height: 1.45; max-width: 430px; opacity: 0.95; }
+  .social { display: flex; gap: 16px; align-items: center; }
+  .soc-item { text-align: center; }
+  .soc-icon { width: 34px; height: 34px; border-radius: 50%; background: #4F2D7F; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; font-weight: 900; font-size: 13px; color: #fff; }
+  .soc-label { font-size: 12.5px; font-weight: 800; opacity: 0.9; line-height: 1.2; }
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="bg"></div>
+  <div class="logo">
+    <div class="logo-dot">GT</div>
+    <div class="logo-text">[ ORGANIZATION ]</div>
+  </div>
+  <div class="header">
+    <div class="corporate">[ MAIN HEADER ]</div>
+    <div class="sports">[ SUB HEADER ]</div>
+  </div>
+  <div class="games">[ GAMES BADGE ]</div>
+  <div class="games-list">
+    <div class="item">[ GAME ONE ]</div>
+    <div class="item">[ GAME TWO ]</div>
+  </div>
+  <div class="datebox">
+    <div class="day">[ DAY ]</div>
+    <div class="num">[ DATE ]</div>
+    <div class="mon">[ MONTH YEAR ]</div>
+    <div class="time">[ TIME ]</div>
+  </div>
+  <div class="loc"><div class="pin">&#127968;</div>[ LOCATION ]</div>
+  <div class="gear-wrap"><div class="gear-placeholder">[ SPORTS GEAR IMAGE ]</div></div>
+  <div class="person-wrap"><div class="person-placeholder">[ PERSON IMAGE ]</div></div>
+  <div class="bottombar">
+    <div class="addr">[ ADDRESS LINE ONE ]<br>[ ADDRESS LINE TWO ]</div>
+    <div class="social">
+      <div class="soc-item"><div class="soc-icon">X</div><div class="soc-label">[ HANDLE ONE ]</div></div>
+      <div class="soc-item"><div class="soc-icon">in</div><div class="soc-label">[ HANDLE TWO ]</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

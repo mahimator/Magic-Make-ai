@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTU - We Moved Vertical</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f3f2; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  .post { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+  /* Top building image placeholder */
+  .photo-wrap { position: absolute; left: 0; top: 0; width: 100%; height: 46%; overflow: hidden; }
+  .photo-placeholder { width: 100%; height: 100%; background: #d9d9d9; border: 2px dashed #bbb; display: flex; align-items: center; justify-content: center; color: #777; font-size: 26px; font-weight: 700; }
+  .photo-placeholder::after { content: "[ BUILDING IMAGE ]"; position: absolute; }
+  /* Bottom purple info section */
+  .info { position: absolute; left: 0; bottom: 0; width: 100%; height: 54%; background: #4F2D7F; padding: 50px 90px; color: #ffffff; z-index: 5; }
+  .info .logo { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .info .logo-dot { width: 42px; height: 42px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #4F2D7F; }
+  .info .logo-text { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+  .info .head { font-size: 42px; font-weight: 900; line-height: 1.1; margin-bottom: 24px; letter-spacing: -1px; }
+  .info .body { font-size: 20px; line-height: 1.6; margin-bottom: 22px; opacity: 0.95; max-width: 860px; }
+  .info .body b { color: #FFFFFF; }
+  .info .loc { font-size: 18px; font-weight: 700; margin-bottom: 26px; opacity: 0.95; }
+  .divider { width: 100%; height: 1px; background: rgba(255,255,255,0.35); margin: 24px 0; }
+  /* Bottom footer row */
+  .footer { position: absolute; left: 90px; bottom: 40px; z-index: 6; width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .footer-left { font-size: 15px; font-weight: 800; color: #ffffff; opacity: 0.9; letter-spacing: 0.5px; }
+  .footer-right { text-align: right; }
+  .footer-right .addr { font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1.5; margin-bottom: 8px; }
+  .footer-right .addr b { color: #FFD600; }
+  .footer-right .contact { font-size: 14px; color: #A06DFF; font-weight: 700; line-height: 1.5; }
+  .footer-right .contact span { color: #ffffff; opacity: 0.95; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="photo-wrap"><div class="photo-placeholder">[ BUILDING IMAGE ]</div></div>
+  <div class="info">
+    <div class="logo">
+      <div class="logo-dot">GT</div>
+      <div class="logo-text">[ ORGANIZATION ]</div>
+    </div>
+    <div class="head">[ HEADLINE ]</div>
+    <div class="body">[ BODY TEXT PARAGRAPH ]</div>
+    <div class="loc">[ LOCATION INFO ]</div>
+    <div class="divider"></div>
+  </div>
+  <div class="footer">
+    <div class="footer-left">[ FOOTER LEFT ]</div>
+    <div class="footer-right">
+      <div class="addr">[ ADDRESS LINE ONE ]<br>[ ADDRESS LINE TWO ]</div>
+      <div class="contact">[ EMAIL ] &nbsp;|&nbsp; <span>[ WEBSITE URL ]</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTU - CSR Quote Horizontal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f3f2; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  .post { width: 1200px; height: 628px; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+  /* Full purple background with subtle Mobius asset */
+  .bg { position: absolute; inset: 0; background: #4F2D7F; }
+  .bg-subtle { position: absolute; inset: 0; background-image: url('Grant_Thornton-Uganda/Primary Color Bg Images/minimal-primary-color-background-banner-size.png'); background-repeat: no-repeat; background-position: center; background-size: cover; opacity: 0.25; pointer-events: none; z-index: 2; mix-blend-mode: soft-light; }
+  /* White right area with diagonal split */
+  .white-area { position: absolute; top: 0; right: 0; width: 56%; height: 100%; background: #ffffff; clip-path: polygon(30% 0, 100% 0, 100% 100%, 40% 100%); z-index: 3; }
+  /* Mobius logo top-left (white outline) */
+  .logo { position: absolute; top: 45px; left: 60px; width: 80px; height: 80px; z-index: 6; }
+  .mobius { width: 100%; height: 100%; display: block; }
+  /* Quote block left */
+  .quote { position: absolute; left: 60px; top: 150px; z-index: 6; color: #ffffff; max-width: 520px; }
+  .open-quote { font-size: 100px; color: #A06DFF; line-height: 0.85; display: block; margin-bottom: -34px; font-weight: 900; }
+  .quote-text { font-size: 26px; line-height: 1.55; font-weight: 700; margin-bottom: 30px; letter-spacing: -0.3px; opacity: 0.98; }
+  .author { font-size: 17px; font-weight: 800; color: #ffffff; margin-bottom: 2px; }
+  .author-role { font-size: 15px; color: #A06DFF; font-weight: 700; }
+  /* Person image right (in white area) */
+  .person-wrap { position: absolute; right: 60px; top: 90px; width: 430px; height: 470px; z-index: 5; border-radius: 20px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,0.35); border: 8px solid #ffffff; }
+  .person-placeholder { width: 100%; height: 100%; background: #e8e8e8; border: 2px dashed #bbb; display: flex; align-items: center; justify-content: center; color: #999; font-size: 24px; font-weight: 700; position: relative; }
+  .person-placeholder::after { content: "[ PERSON IMAGE ]"; position: absolute; }
+  /* Footer url bottom-left */
+  .footer { position: absolute; left: 60px; bottom: 40px; font-size: 15px; color: #A06DFF; font-weight: 800; z-index: 6; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="bg"></div>
+  <div class="bg-subtle"></div>
+  <svg class="logo mobius" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff" stroke-width="5"/>
+    <path d="M 50 14 Q 72 14 72 50 Q 72 86 50 86 Q 28 86 28 50 Q 28 14 50 14" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div class="white-area"></div>
+  <div class="quote">
+    <span class="open-quote">&#8220;</span>
+    <div class="quote-text">[ QUOTE TEXT ]</div>
+    <div class="author">[ NAME ]</div>
+    <div class="author-role">[ TITLE ]<br>[ DEPARTMENT ]</div>
+  </div>
+  <div class="person-wrap"><div class="person-placeholder">[ PERSON IMAGE ]</div></div>
+  <div class="footer">[ WEBSITE URL ]</div>
+</div>
+</body>
+</html>

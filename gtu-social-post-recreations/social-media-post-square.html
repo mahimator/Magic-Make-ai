@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTU - Social Post Square (Celebration)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f3f2; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  .post { width: 1080px; height: 1080px; background: #ffffff; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.10); }
+  /* Subtle Mobius background asset (light overlay, not overpowering) */
+  .bg-subtle { position: absolute; inset: 0; background-image: url('Grant_Thornton-Uganda/Primary Color Bg Images/minimal-primary-color-background-banner-size.png'); background-repeat: no-repeat; background-position: center; background-size: cover; opacity: 0.12; pointer-events: none; z-index: 1; }
+  /* Mobius logo top-left (small, outline) */
+  .logo { position: absolute; top: 48px; left: 64px; width: 72px; height: 72px; z-index: 6; }
+  .mobius { width: 100%; height: 100%; display: block; }
+  /* Left green ribbon tab with vertical tag */
+  .ribbon { position: absolute; top: 300px; left: 0; width: 88px; height: 340px; background: #7CB342; z-index: 5; clip-path: polygon(0 0, 100% 18%, 100% 100%, 0 82%); }
+  .ribbon-text { position: absolute; left: 22px; top: 50%; transform: translateY(-50%) rotate(-90deg); color: #ffffff; font-weight: 900; font-size: 19px; letter-spacing: 2px; white-space: nowrap; }
+  /* Green curve accent sweeping from left into purple circle */
+  .green-curve { position: absolute; top: -60px; left: -110px; width: 440px; height: 440px; background: #7CB342; border-radius: 50%; filter: blur(70px); opacity: 0.55; z-index: 2; }
+  /* Purple circle behind right-side image */
+  .purple-circle { position: absolute; top: -110px; right: -150px; width: 920px; height: 920px; background: #4F2D7F; border-radius: 50%; z-index: 2; }
+  /* Left text column */
+  .content { position: absolute; left: 110px; top: 350px; z-index: 6; max-width: 420px; color: #4F2D7F; }
+  .name { font-size: 46px; font-weight: 900; line-height: 1.02; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .years { font-size: 40px; font-weight: 900; color: #E53935; line-height: 1.05; margin-bottom: 4px; }
+  .divider { width: 64px; height: 5px; background: #4F2D7F; border-radius: 3px; margin: 16px 0 18px 0; }
+  .body { font-size: 19px; line-height: 1.6; color: #4F2D7F; max-width: 390px; margin-bottom: 24px; }
+  .footer { position: absolute; left: 110px; bottom: 50px; font-size: 17px; color: #6B4FA1; font-weight: 700; z-index: 6; }
+  /* Right-side image wrapper (empty space reserved) */
+  .img-wrap { position: absolute; right: 60px; top: 130px; width: 540px; height: 860px; z-index: 5; }
+  .img-placeholder { width: 100%; height: 100%; background: #e8e8e8; border-radius: 24px; border: 2px dashed #bbb; display: flex; align-items: center; justify-content: center; color: #999; font-size: 22px; font-weight: 600; position: relative; overflow: hidden; }
+  .img-placeholder::after { content: "[ IMAGE ]"; position: absolute; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="bg-subtle"></div>
+  <svg class="logo mobius" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#4F2D7F" stroke-width="5"/>
+    <path d="M 50 14 Q 72 14 72 50 Q 72 86 50 86 Q 28 86 28 50 Q 28 14 50 14" fill="none" stroke="#4F2D7F" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div class="purple-circle"></div>
+  <div class="green-curve"></div>
+  <div class="ribbon"><div class="ribbon-text">[ TAG ]</div></div>
+  <div class="content">
+    <div class="name">[ EMPLOYEE NAME ]</div>
+    <div class="years">[ YEARS ] at<br>[ ORGANIZATION ]!</div>
+    <div class="divider"></div>
+    <div class="body">[ BODY TEXT PARAGRAPH ]</div>
+  </div>
+  <div class="footer">[ WEBSITE URL ]</div>
+  <div class="img-wrap"><div class="img-placeholder">[ PERSON IMAGE ]</div></div>
+</div>
+</body>
+</html>
